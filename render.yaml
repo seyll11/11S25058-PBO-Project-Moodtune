@@ -9,7 +9,7 @@ services:
         value: admin
       - key: MOODTUNE_ADMIN_PASSWORD
         sync: false
-      - key: GEMINI_API_KEY
+      - key: OPENROUTER_API_KEY
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.5-flash-lite
+      - key: OPENROUTER_MODEL
+        value: google/gemini-2.5-flash-lite

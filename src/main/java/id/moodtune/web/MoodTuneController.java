@@ -423,15 +423,16 @@ public class MoodTuneController {
         if (exception instanceof RestClientResponseException responseException) {
             int status = responseException.getStatusCode().value();
             return switch (status) {
-                case 400 -> "Gemini menolak permintaan (HTTP 400). Periksa isi permintaan dan nama model.";
-                case 401 -> "API key Gemini tidak valid atau tidak diotorisasi (HTTP 401).";
-                case 403 -> "Akses Gemini ditolak (HTTP 403). Periksa izin API dan pembatasan pada key.";
-                case 404 -> "Model Gemini tidak ditemukan (HTTP 404). Periksa pengaturan GEMINI_MODEL.";
-                case 429 -> "Kuota atau batas permintaan Gemini tercapai (HTTP 429).";
-                default -> "Gemini mengembalikan error HTTP " + status + ". Periksa izin API dan kuota.";
+                case 400 -> "OpenRouter menolak permintaan (HTTP 400). Periksa isi permintaan dan nama model (OPENROUTER_MODEL).";
+                case 401 -> "API key OpenRouter tidak valid atau tidak diotorisasi (HTTP 401).";
+                case 402 -> "Kredit OpenRouter habis (HTTP 402). Tambah kredit atau gunakan model gratis (akhiran :free).";
+                case 403 -> "Akses OpenRouter ditolak (HTTP 403). Periksa izin API dan pembatasan pada key.";
+                case 404 -> "Model tidak ditemukan (HTTP 404). Periksa pengaturan OPENROUTER_MODEL.";
+                case 429 -> "Kuota atau batas permintaan OpenRouter tercapai (HTTP 429).";
+                default -> "OpenRouter mengembalikan error HTTP " + status + ". Periksa izin API dan kuota.";
             };
         }
-        return "Gemini tidak dapat dihubungi. Periksa koneksi internet dan coba lagi.";
+        return "OpenRouter tidak dapat dihubungi. Periksa koneksi internet dan coba lagi.";
     }
 
     private void addJournalFormOptions(Model model) {

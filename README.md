@@ -14,7 +14,7 @@ mvn spring-boot:run
 
 Buka `http://localhost:8090` dan masuk dengan username `admin` serta password yang diatur pada `MOODTUNE_ADMIN_PASSWORD`. Demi keamanan, password tidak disimpan di source code dan wajib diatur sebelum aplikasi dijalankan. Data disimpan secara lokal di folder `data/` menggunakan H2. Untuk PostgreSQL, atur `DATABASE_URL`, `DATABASE_USERNAME`, dan `DATABASE_PASSWORD`.
 
-Fitur AI memakai Gemini 3.5 Flash-Lite yang dioptimalkan untuk respons cepat dan memerlukan environment variable `GEMINI_API_KEY`. Untuk memilih model lain, atur `GEMINI_MODEL`. Tanpa key, fitur koleksi, playlist, jurnal, dan insights tetap bisa digunakan.
+Fitur AI memakai OpenRouter dan memerlukan environment variable `OPENROUTER_API_KEY`. Untuk memilih model lain, atur `OPENROUTER_MODEL` (default `google/gemini-2.5-flash-lite`). Tanpa key, fitur koleksi, playlist, jurnal, dan insights tetap bisa digunakan.
 
 ## Fitur
 
@@ -24,7 +24,7 @@ Fitur AI memakai Gemini 3.5 Flash-Lite yang dioptimalkan untuk respons cepat dan
 - CRUD playlist, kelola lagu di playlist, serta ubah urutan lagu.
 - Jurnal mood dengan energi dan tautan ke lagu.
 - Ringkasan statistik koleksi, playlist, artis, genre, dan jurnal.
-- Rekomendasi musik beragam dari luar koleksi, rancangan playlist, dan penjelasan tema lagu melalui Gemini.
+- Rekomendasi musik beragam dari luar koleksi, rancangan playlist, dan penjelasan tema lagu melalui OpenRouter.
 - Mini-player audio dan YouTube di seluruh halaman; posisi pratinjau audio dipulihkan saat berpindah halaman.
 - Pratinjau audio iTunes dan pemutaran video YouTube langsung di halaman.
 - Pembuatan soundscape ambient yang diputar melalui Web Audio API.

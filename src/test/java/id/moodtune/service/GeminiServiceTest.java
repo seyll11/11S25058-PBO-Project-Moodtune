@@ -20,7 +20,7 @@ import static org.springframework.http.HttpMethod.POST;
 
 class GeminiServiceTest {
     private static final String ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent?key=test-key";
+            "https://openrouter.ai/api/v1/chat/completions";
 
     @Test
     void recommendationPromptRequestsMostlyNewAndVariedSongs() {
@@ -29,13 +29,13 @@ class GeminiServiceTest {
         GeminiService service = new GeminiService(builder, new ObjectMapper(), "test-key", "gemini-test");
         server.expect(requestTo(ENDPOINT))
                 .andExpect(method(POST))
-                .andExpect(jsonPath("$.contents[0].parts[0].text", allOf(
+                .andExpect(jsonPath("$.messages[1].content", allOf(
                         containsString("tepat 8 rekomendasi lagu nyata"),
                         containsString("paling banyak 2"),
                         containsString("setidaknya 6 lagu baru"),
                         containsString("variasikan genre"),
                         containsString("lagu galau"))))
-                .andExpect(jsonPath("$.generationConfig.maxOutputTokens").value(768))
+                .andExpect(jsonPath("$.max_tokens").value(768))
                 .andRespond(withSuccess(geminiTextResponse("Eight varied songs"), MediaType.APPLICATION_JSON));
 
         assertEquals("Eight varied songs", service.answer("recommend", "lagu galau", List.of()));
@@ -49,7 +49,7 @@ class GeminiServiceTest {
         GeminiService service = new GeminiService(builder, new ObjectMapper(), "test-key", "gemini-test");
         server.expect(requestTo(ENDPOINT))
                 .andExpect(method(POST))
-                .andExpect(jsonPath("$.contents[0].parts[0].text", allOf(
+                .andExpect(jsonPath("$.messages[1].content", allOf(
                         containsString("paling banyak 2 lagu koleksi"),
                         containsString("setidaknya 4 lagu baru"),
                         containsString("Koleksi lagu pengguna masih kosong"))))
@@ -74,9 +74,8 @@ class GeminiServiceTest {
     private String geminiTextResponse(String text) {
         try {
             return new ObjectMapper().writeValueAsString(java.util.Map.of(
-                    "candidates", List.of(java.util.Map.of(
-                            "content", java.util.Map.of(
-                                    "parts", List.of(java.util.Map.of("text", text)))))));
+                    "choices", List.of(java.util.Map.of(
+                            "message", java.util.Map.of("role", "assistant", "content", text)))));
         } catch (com.fasterxml.jackson.core.JsonProcessingException exception) {
             throw new IllegalStateException(exception);
         }

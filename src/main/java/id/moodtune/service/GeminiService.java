@@ -22,9 +22,9 @@ public class GeminiService implements MusicAiPort {
     private final String model;
 
     public GeminiService(RestClient.Builder builder, ObjectMapper objectMapper,
-                         @Value("${moodtune.gemini.api-key:}") String apiKey,
-                         @Value("${moodtune.gemini.model:gemini-3.5-flash-lite}") String model) {
-        this.restClient = builder.baseUrl("https://generativelanguage.googleapis.com").build();
+                         @Value("${moodtune.openrouter.api-key:}") String apiKey,
+                         @Value("${moodtune.openrouter.model:google/gemini-2.5-flash-lite}") String model) {
+        this.restClient = builder.baseUrl("https://openrouter.ai").build();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.model = model;
@@ -49,7 +49,7 @@ public class GeminiService implements MusicAiPort {
     @Override
     public GeneratedPlaylistDraft generatePlaylistDraft(String prompt, int requestedCount, List<Song> songs) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Fitur AI belum aktif. Atur GEMINI_API_KEY sebelum menjalankan aplikasi.");
+            throw new IllegalStateException("Fitur AI belum aktif. Atur OPENROUTER_API_KEY sebelum menjalankan aplikasi.");
         }
         int count = Math.max(4, Math.min(12, requestedCount));
         String promptText = "Anda adalah kurator playlist MoodTune. Jawab hanya JSON valid dalam Bahasa Indonesia. "
@@ -68,25 +68,25 @@ public class GeminiService implements MusicAiPort {
         try {
             draft = objectMapper.readValue(json, GeneratedPlaylistDraft.class);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Gemini mengirim rancangan playlist dengan format yang tidak valid.", exception);
+            throw new IllegalStateException("AI mengirim rancangan playlist dengan format yang tidak valid.", exception);
         }
         if (draft == null || draft.name() == null || draft.name().isBlank()
                 || draft.tracks() == null || draft.tracks().isEmpty()) {
-            throw new IllegalStateException("Gemini tidak menghasilkan playlist yang berisi lagu.");
+            throw new IllegalStateException("AI tidak menghasilkan playlist yang berisi lagu.");
         }
         if (draft.name().length() > 160 || draft.description() != null && draft.description().length() > 1000
                 || draft.moodTag() != null && draft.moodTag().length() > 80 || draft.tracks().size() > 12) {
-            throw new IllegalStateException("Rancangan playlist Gemini melebihi batas data yang dapat disimpan.");
+            throw new IllegalStateException("Rancangan playlist AI melebihi batas data yang dapat disimpan.");
         }
         var libraryIds = songs.stream().map(Song::getId).collect(java.util.stream.Collectors.toSet());
         List<GeneratedPlaylistDraft.Track> tracks = draft.tracks().stream().map(track -> {
             if (track.title() == null || track.title().isBlank() || track.artist() == null || track.artist().isBlank()) {
-                throw new IllegalStateException("Gemini menghasilkan lagu tanpa judul atau artis.");
+                throw new IllegalStateException("AI menghasilkan lagu tanpa judul atau artis.");
             }
             if (track.title().length() > 160 || track.artist().length() > 160
                     || track.genre() != null && track.genre().length() > 80
                     || track.reason() != null && track.reason().length() > 500) {
-                throw new IllegalStateException("Data lagu dalam rancangan playlist Gemini terlalu panjang.");
+                throw new IllegalStateException("Data lagu dalam rancangan playlist AI terlalu panjang.");
             }
             int releaseYear = track.releaseYear() == null ? 2020 : track.releaseYear();
             if (releaseYear < 1900 || releaseYear > 2030) releaseYear = 2020;
@@ -117,11 +117,11 @@ public class GeminiService implements MusicAiPort {
         try {
             blueprint = objectMapper.readValue(json, SoundscapeBlueprint.class);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Gemini mengirim blueprint soundscape dengan format yang tidak valid.", exception);
+            throw new IllegalStateException("AI mengirim blueprint soundscape dengan format yang tidak valid.", exception);
         }
         if (blueprint == null || blueprint.title() == null || blueprint.title().isBlank()
                 || blueprint.chords() == null || blueprint.chords().isEmpty() || blueprint.chords().size() > 8) {
-            throw new IllegalStateException("Gemini tidak menghasilkan komposisi soundscape yang dapat diputar.");
+            throw new IllegalStateException("AI tidak menghasilkan komposisi soundscape yang dapat diputar.");
         }
         List<SoundscapeBlueprint.Chord> chords = blueprint.chords().stream().map(chord -> {
             if (chord.frequencies() == null || chord.frequencies().isEmpty()) {
@@ -155,36 +155,45 @@ public class GeminiService implements MusicAiPort {
 
     private String generate(String prompt, boolean json, int maxOutputTokens) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Fitur AI belum aktif. Atur GEMINI_API_KEY sebelum menjalankan aplikasi.");
+            throw new IllegalStateException("Fitur AI belum aktif. Atur OPENROUTER_API_KEY sebelum menjalankan aplikasi.");
         }
-        Map<String, Object> generationConfig = json
-                ? Map.of("responseMimeType", "application/json", "maxOutputTokens", maxOutputTokens)
-                : Map.of("maxOutputTokens", maxOutputTokens);
-        Map<String, Object> request = Map.of(
-                "contents", List.of(Map.of("parts", List.of(Map.of("text",
-                        "Anda adalah kurator musik MoodTune. Jawab dalam Bahasa Indonesia.\n" + prompt)))),
-                "generationConfig", generationConfig
-        );
+        Map<String, Object> request = new java.util.LinkedHashMap<>();
+        request.put("model", model);
+        request.put("max_tokens", maxOutputTokens);
+        request.put("messages", List.of(
+                Map.of("role", "system", "content", "Anda adalah kurator musik MoodTune. Jawab dalam Bahasa Indonesia."),
+                Map.of("role", "user", "content", prompt)));
+        if (json) request.put("response_format", Map.of("type", "json_object"));
         Map<?, ?> response = restClient.post()
-                .uri(uri -> uri.path("/v1beta/models/{model}:generateContent")
-                        .queryParam("key", apiKey).build(model))
+                .uri("/api/v1/chat/completions")
+                .header("Authorization", "Bearer " + apiKey)
+                .header("HTTP-Referer", "https://moodtune.onrender.com")
+                .header("X-Title", "MoodTune")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
                 .body(Map.class);
-        return extractText(response);
+        String text = extractText(response);
+        return json ? stripFence(text) : text;
+    }
+
+    private String stripFence(String text) {
+        String t = text.trim();
+        if (t.startsWith("```")) {
+            int firstNewline = t.indexOf('\n');
+            int lastFence = t.lastIndexOf("```");
+            if (firstNewline > 0 && lastFence > firstNewline) t = t.substring(firstNewline + 1, lastFence).trim();
+        }
+        return t;
     }
 
     private String extractText(Map<?, ?> response) {
-        if (response == null) throw new IllegalStateException("Gemini tidak mengembalikan respons.");
-        Object candidatesValue = response.get("candidates");
-        if (!(candidatesValue instanceof List<?> candidates) || candidates.isEmpty()
-                || !(candidates.get(0) instanceof Map<?, ?> candidate)
-                || !(candidate.get("content") instanceof Map<?, ?> content)
-                || !(content.get("parts") instanceof List<?> parts) || parts.isEmpty()
-                || !(parts.get(0) instanceof Map<?, ?> part)
-                || !(part.get("text") instanceof String text) || text.isBlank()) {
-            throw new IllegalStateException("Respons Gemini tidak berisi jawaban yang dapat ditampilkan.");
+        if (response == null) throw new IllegalStateException("OpenRouter tidak mengembalikan respons.");
+        if (!(response.get("choices") instanceof List<?> choices) || choices.isEmpty()
+                || !(choices.get(0) instanceof Map<?, ?> choice)
+                || !(choice.get("message") instanceof Map<?, ?> message)
+                || !(message.get("content") instanceof String text) || text.isBlank()) {
+            throw new IllegalStateException("Respons OpenRouter tidak berisi jawaban yang dapat ditampilkan.");
         }
         return text;
     }
