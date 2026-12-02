@@ -20,11 +20,12 @@ public class GeminiService implements MusicAiPort {
     private final ObjectMapper objectMapper;
     private final String apiKey;
     private final String model;
+    static final int THINKING_HEADROOM = 2048;
 
     public GeminiService(RestClient.Builder builder, ObjectMapper objectMapper,
-                         @Value("${moodtune.openrouter.api-key:}") String apiKey,
-                         @Value("${moodtune.openrouter.model:google/gemini-2.5-flash-lite}") String model) {
-        this.restClient = builder.baseUrl("https://openrouter.ai").build();
+                         @Value("${moodtune.gemini.api-key:}") String apiKey,
+                         @Value("${moodtune.gemini.model:gemini-3.8-flash}") String model) {
+        this.restClient = builder.baseUrl("https://generativelanguage.googleapis.com").build();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.model = model;
@@ -49,7 +50,7 @@ public class GeminiService implements MusicAiPort {
     @Override
     public GeneratedPlaylistDraft generatePlaylistDraft(String prompt, int requestedCount, List<Song> songs) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Fitur AI belum aktif. Atur OPENROUTER_API_KEY sebelum menjalankan aplikasi.");
+            throw new IllegalStateException("Fitur AI belum aktif. Atur GEMINI_API_KEY sebelum menjalankan aplikasi.");
         }
         int count = Math.max(4, Math.min(12, requestedCount));
         String promptText = "Anda adalah kurator playlist MoodTune. Jawab hanya JSON valid dalam Bahasa Indonesia. "
@@ -155,20 +156,19 @@ public class GeminiService implements MusicAiPort {
 
     private String generate(String prompt, boolean json, int maxOutputTokens) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Fitur AI belum aktif. Atur OPENROUTER_API_KEY sebelum menjalankan aplikasi.");
+            throw new IllegalStateException("Fitur AI belum aktif. Atur GEMINI_API_KEY sebelum menjalankan aplikasi.");
         }
         Map<String, Object> request = new java.util.LinkedHashMap<>();
         request.put("model", model);
-        request.put("max_tokens", maxOutputTokens);
+        // Model Gemini memakai sebagian token untuk "berpikir"; beri ruang tambahan agar jawaban tidak terpotong.
+        request.put("max_tokens", maxOutputTokens + THINKING_HEADROOM);
+        request.put("reasoning_effort", "low");
         request.put("messages", List.of(
                 Map.of("role", "system", "content", "Anda adalah kurator musik MoodTune. Jawab dalam Bahasa Indonesia."),
                 Map.of("role", "user", "content", prompt)));
-        if (json) request.put("response_format", Map.of("type", "json_object"));
         Map<?, ?> response = restClient.post()
-                .uri("/api/v1/chat/completions")
+                .uri("/v1beta/openai/chat/completions")
                 .header("Authorization", "Bearer " + apiKey)
-                .header("HTTP-Referer", "https://moodtune.onrender.com")
-                .header("X-Title", "MoodTune")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -188,12 +188,12 @@ public class GeminiService implements MusicAiPort {
     }
 
     private String extractText(Map<?, ?> response) {
-        if (response == null) throw new IllegalStateException("OpenRouter tidak mengembalikan respons.");
+        if (response == null) throw new IllegalStateException("Gemini tidak mengembalikan respons.");
         if (!(response.get("choices") instanceof List<?> choices) || choices.isEmpty()
                 || !(choices.get(0) instanceof Map<?, ?> choice)
                 || !(choice.get("message") instanceof Map<?, ?> message)
                 || !(message.get("content") instanceof String text) || text.isBlank()) {
-            throw new IllegalStateException("Respons OpenRouter tidak berisi jawaban yang dapat ditampilkan.");
+            throw new IllegalStateException("Respons Gemini tidak berisi jawaban yang dapat ditampilkan.");
         }
         return text;
     }

@@ -34,7 +34,7 @@
     <form method="post" th:action="@{/ai/save}"><button class="button primary" type="submit">Simpan playlist ke koleksi</button></form>
   </section>
   <section class="answer-card" th:if="${answer != null}"><div class="row-between"><div><p class="eyebrow">HASIL KURASI</p><h2>Untuk suasana yang kamu cari</h2></div><span class="ai-badge">✦ AI</span></div><div class="answer-text" th:text="${answer}"></div></section>
-  <aside class="setup-note" th:if="${answer == null && generatedDraft == null && soundscapeBlueprint == null && error == null && soundscapeError == null}">AI Studio membutuhkan <code>OPENROUTER_API_KEY</code>. Atur environment variable tersebut sebelum meminta rekomendasi.</aside>
+  <aside class="setup-note" th:if="${answer == null && generatedDraft == null && soundscapeBlueprint == null && error == null && soundscapeError == null}">AI Studio membutuhkan <code>GEMINI_API_KEY</code>. Atur environment variable tersebut sebelum meminta rekomendasi.</aside>
 </main>
 <script th:src="@{/js/ai-loading.js}" defer></script>
 <script th:src="@{/js/soundscape.js}" defer></script>

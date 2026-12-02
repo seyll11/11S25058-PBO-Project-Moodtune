@@ -20,7 +20,7 @@ import static org.springframework.http.HttpMethod.POST;
 
 class GeminiServiceTest {
     private static final String ENDPOINT =
-            "https://openrouter.ai/api/v1/chat/completions";
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
     @Test
     void recommendationPromptRequestsMostlyNewAndVariedSongs() {
@@ -35,7 +35,7 @@ class GeminiServiceTest {
                         containsString("setidaknya 6 lagu baru"),
                         containsString("variasikan genre"),
                         containsString("lagu galau"))))
-                .andExpect(jsonPath("$.max_tokens").value(768))
+                .andExpect(jsonPath("$.max_tokens").value(768 + GeminiService.THINKING_HEADROOM))
                 .andRespond(withSuccess(geminiTextResponse("Eight varied songs"), MediaType.APPLICATION_JSON));
 
         assertEquals("Eight varied songs", service.answer("recommend", "lagu galau", List.of()));
