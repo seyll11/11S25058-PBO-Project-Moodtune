@@ -21,14 +21,18 @@ public class GeminiService implements MusicAiPort {
     private final String apiKey;
     private final String model;
     static final int THINKING_HEADROOM = 2048;
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(GeminiService.class);
 
     public GeminiService(RestClient.Builder builder, ObjectMapper objectMapper,
                          @Value("${moodtune.gemini.api-key:}") String apiKey,
                          @Value("${moodtune.gemini.model:gemini-3.8-flash}") String model) {
         this.restClient = builder.baseUrl("https://generativelanguage.googleapis.com").build();
         this.objectMapper = objectMapper;
-        this.apiKey = apiKey;
-        this.model = model;
+        // Bersihkan spasi/baris baru tak sengaja dan awalan "models/" agar nilai dari Render tetap valid.
+        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        String cleanModel = model == null ? "" : model.trim();
+        if (cleanModel.startsWith("models/")) cleanModel = cleanModel.substring("models/".length());
+        this.model = cleanModel;
     }
 
     @Override
@@ -166,13 +170,21 @@ public class GeminiService implements MusicAiPort {
         request.put("messages", List.of(
                 Map.of("role", "system", "content", "Anda adalah kurator musik MoodTune. Jawab dalam Bahasa Indonesia."),
                 Map.of("role", "user", "content", prompt)));
-        Map<?, ?> response = restClient.post()
-                .uri("/v1beta/openai/chat/completions")
-                .header("Authorization", "Bearer " + apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .body(Map.class);
+        Map<?, ?> response;
+        try {
+            response = restClient.post()
+                    .uri("/v1beta/openai/chat/completions")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (org.springframework.web.client.RestClientResponseException exception) {
+            // Catat alasan asli dari Google di Logs Render (isi respons tidak memuat API key).
+            LOGGER.warn("Gemini HTTP {} untuk model '{}': {}", exception.getStatusCode().value(), model,
+                    exception.getResponseBodyAsString());
+            throw exception;
+        }
         String text = extractText(response);
         return json ? stripFence(text) : text;
     }
