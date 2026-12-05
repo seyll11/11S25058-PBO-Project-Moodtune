@@ -1,26 +1,77 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${playlistId != null ? 'Edit Playlist' : 'Buat Playlist'})}"></head>
-<body>
-<div th:replace="~{layout :: header('playlists')}"></div>
-<main class="container narrow">
-  <a class="back-link" th:href="@{/playlists}">← Kembali ke playlist</a>
-  <section class="form-card">
-    <p class="eyebrow">MIX SESUAI MOOD</p>
-    <h1 th:text="${playlistId != null ? 'Edit playlist' : 'Buat playlist'}">Buat playlist</h1>
-    <form method="post" th:object="${form}" th:action="${playlistId != null ? '/playlists/' + playlistId : '/playlists'}">
-      <label>Nama playlist<input type="text" th:field="*{name}" maxlength="160" required></label>
-      <p class="field-error" th:errors="*{name}"></p>
-      <label>Deskripsi<textarea th:field="*{description}" maxlength="1000" rows="3" placeholder="Apa cerita di balik playlist ini?"></textarea></label>
-      <label>Tag mood<input type="text" th:field="*{moodTag}" maxlength="80" placeholder="Focus, Rainy day, Morning..."></label>
-      <label>Gaya cover
-        <select th:field="*{coverVariant}">
-          <option value="focus">Calm focus</option><option value="rain">Melancholy rain</option><option value="morning">Energetic morning</option>
-        </select>
-      </label>
-      <div class="form-actions"><a class="button secondary" th:href="@{/playlists}">Batal</a><button class="button primary" type="submit">Simpan playlist</button></div>
-    </form>
-  </section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('playlists')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar(${playlistId != null ? 'Edit playlist' : 'Buat playlist'})}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page page--narrow">
+      <a class="back-link" th:href="@{/playlists}">
+        <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Kembali ke playlist
+      </a>
+
+      <section class="form-card reveal">
+        <p class="eyebrow">Mix sesuai mood</p>
+        <h1 th:text="${playlistId != null ? 'Edit playlist' : 'Buat playlist'}">Buat playlist</h1>
+        <p class="subheading">Beri nama, cerita, dan warna cover yang mewakili suasana playlist ini.</p>
+
+        <form method="post" th:object="${form}" th:action="${playlistId != null ? '/playlists/' + playlistId : '/playlists'}">
+          <label>Nama playlist
+            <input type="text" th:field="*{name}" maxlength="160" placeholder="Contoh: Hujan sore di kota" required autofocus>
+          </label>
+          <p class="field-error" th:errors="*{name}"></p>
+
+          <label>Deskripsi <span class="muted">(opsional)</span>
+            <textarea th:field="*{description}" maxlength="1000" rows="4" placeholder="Apa cerita di balik playlist ini?"></textarea>
+          </label>
+          <p class="field-error" th:errors="*{description}"></p>
+
+          <label>Tag mood <span class="muted">(opsional)</span>
+            <input type="text" th:field="*{moodTag}" maxlength="80" placeholder="Focus, Rainy day, Morning...">
+          </label>
+          <p class="field-error" th:errors="*{moodTag}"></p>
+
+          <div class="field-row">
+            <label>Gaya cover
+              <select th:field="*{coverVariant}" data-cover-select>
+                <option value="focus">Calm focus</option>
+                <option value="rain">Melancholy rain</option>
+                <option value="morning">Energetic morning</option>
+              </select>
+            </label>
+            <div>
+              <span class="eyebrow" style="display: block; margin-bottom: 7px;">Pratinjau</span>
+              <div class="playlist-cover cover-focus" data-cover-preview style="aspect-ratio: 16 / 10; min-height: 0;">
+                <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
+                <span class="cover-label" data-cover-label>Calm focus</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="button secondary" th:href="@{/playlists}">Batal</a>
+            <button class="button primary" type="submit">
+              <svg class="icon"><use href="#i-check"/></svg>
+              Simpan playlist
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

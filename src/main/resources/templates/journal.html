@@ -1,22 +1,87 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Jurnal Mood')}"></head>
-<body>
-<div th:replace="~{layout :: header('journal')}"></div>
-<main class="container">
-  <section class="page-heading">
-    <div><p class="eyebrow">CATAT PERJALANANMU</p><h1>Jurnal mood</h1><p class="subheading">Hubungkan suasana hati, energi, dan musik dalam satu catatan.</p></div>
-    <a class="button primary" th:href="@{/journal/new}">＋ Catat mood</a>
-  </section>
-  <section class="empty-state" th:if="${#lists.isEmpty(journals)}"><div class="empty-icon">✎</div><h2>Belum ada catatan</h2><p>Mulai jurnal mood dan lihat pola suasana hatimu dari waktu ke waktu.</p><a class="button primary" th:href="@{/journal/new}">Buat catatan pertama</a></section>
-  <section class="journal-list" th:unless="${#lists.isEmpty(journals)}">
-    <article class="journal-card" th:each="entry : ${journals}">
-      <div class="journal-date"><span th:text="${#temporals.format(entry.entryDate, 'dd')}">01</span><small th:text="${#temporals.format(entry.entryDate, 'MMM yyyy')}">Jan 2026</small></div>
-      <div class="journal-content"><div class="row-between"><div><span class="tag mood-tag" th:text="${entry.moodLabel}">Mood</span><span class="energy" th:text="'Energi ' + ${entry.energyLevel} + '/5'">Energi 3/5</span></div><div class="actions"><a class="button small secondary" th:href="@{/journal/{id}/edit(id=${entry.id})}">Edit</a><form method="post" th:action="@{/journal/{id}/delete(id=${entry.id})}" onsubmit="return confirm('Hapus catatan ini?')"><button class="button small danger" type="submit">Hapus</button></form></div></div>
-        <p class="journal-note" th:text="${entry.note}">Catatan hari ini</p><p class="muted linked-song" th:if="${entry.linkedSong != null}" th:text="'♫ ' + ${entry.linkedSong.title} + ' — ' + ${entry.linkedSong.artist}"></p>
-      </div>
-    </article>
-  </section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('journal')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Jurnal mood')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Catat perjalananmu</p>
+          <h1>Jurnal mood</h1>
+          <p class="subheading">Hubungkan suasana hati, energi, dan musik dalam satu catatan yang bisa kamu lihat kembali.</p>
+        </div>
+        <div class="page-actions">
+          <a class="button secondary" th:href="@{/insights}">
+            <svg class="icon"><use href="#i-chart"/></svg>
+            Lihat pola
+          </a>
+          <a class="button primary" th:href="@{/journal/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            Catat mood
+          </a>
+        </div>
+      </section>
+
+      <section class="empty-state reveal" th:if="${#lists.isEmpty(journals)}">
+        <span class="empty-icon"><svg class="icon"><use href="#i-journal"/></svg></span>
+        <h2>Belum ada catatan</h2>
+        <p>Mulai jurnal mood pertama dan temukan pola suasana hatimu dari waktu ke waktu.</p>
+        <a class="button primary" th:href="@{/journal/new}">Buat catatan pertama</a>
+      </section>
+
+      <section class="journal-list" th:unless="${#lists.isEmpty(journals)}">
+        <article class="journal-card reveal" th:each="entry : ${journals}">
+          <div class="journal-date">
+            <span th:text="${#temporals.format(entry.entryDate, 'dd')}">01</span>
+            <small th:text="${#temporals.format(entry.entryDate, 'MMM yyyy')}">Jan 2026</small>
+          </div>
+          <div class="journal-content">
+            <div class="row-between">
+              <div class="journal-tags">
+                <span class="tag mood-tag" th:text="${entry.moodLabel}">Mood</span>
+                <span class="energy">
+                  Energi
+                  <span class="energy-dots">
+                    <i th:each="level : ${#numbers.sequence(1, 5)}" th:classappend="${level <= entry.energyLevel} ? ' on'"></i>
+                  </span>
+                  <span th:text="${entry.energyLevel} + '/5'">3/5</span>
+                </span>
+              </div>
+              <div class="actions">
+                <a class="icon-button" th:href="@{/journal/{id}/edit(id=${entry.id})}" title="Edit catatan" aria-label="Edit catatan">
+                  <svg class="icon"><use href="#i-edit"/></svg>
+                </a>
+                <form method="post" th:action="@{/journal/{id}/delete(id=${entry.id})}" onsubmit="return confirm('Hapus catatan ini?')">
+                  <button class="icon-button" type="submit" title="Hapus catatan" aria-label="Hapus catatan">
+                    <svg class="icon"><use href="#i-trash"/></svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+            <p class="journal-note" th:text="${entry.note}">Catatan hari ini</p>
+            <a class="linked-song" th:if="${entry.linkedSong != null}" th:href="@{/audio(title=${entry.linkedSong.title},artist=${entry.linkedSong.artist})}">
+              <svg class="icon"><use href="#i-music"/></svg>
+              <span th:text="${entry.linkedSong.title + ' — ' + entry.linkedSong.artist}">Lagu terkait</span>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

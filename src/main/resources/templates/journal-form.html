@@ -1,26 +1,75 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${journalId != null ? 'Edit Jurnal' : 'Catat Mood'})}"></head>
-<body>
-<div th:replace="~{layout :: header('journal')}"></div>
-<main class="container narrow">
-  <a class="back-link" th:href="@{/journal}">← Kembali ke jurnal</a>
-  <section class="form-card">
-    <p class="eyebrow">JURNAL MOOD</p><h1 th:text="${journalId != null ? 'Edit catatan' : 'Catat suasana hati'}">Catat mood</h1>
-    <form method="post" th:object="${form}" th:action="${journalId != null ? '/journal/' + journalId : '/journal'}">
-      <div class="form-grid">
-        <label>Mood saat ini<input type="text" th:field="*{moodLabel}" maxlength="80" placeholder="Tenang, bersemangat..." required></label>
-        <label>Tanggal<input type="date" th:field="*{entryDate}" required></label>
-      </div>
-      <p class="field-error" th:errors="*{moodLabel}"></p><p class="field-error" th:errors="*{entryDate}"></p>
-      <label>Energi <span class="muted">(1 rendah — 5 tinggi)</span><input type="range" th:field="*{energyLevel}" min="1" max="5" oninput="this.nextElementSibling.value=this.value"><output th:text="${form.energyLevel}">3</output></label>
-      <p class="field-error" th:errors="*{energyLevel}"></p>
-      <label>Catatan<textarea th:field="*{note}" maxlength="2000" rows="5" placeholder="Apa yang sedang kamu rasakan?" required></textarea></label>
-      <p class="field-error" th:errors="*{note}"></p>
-      <label>Lagu terkait <span class="muted">(opsional)</span><select th:field="*{linkedSongId}"><option value="">Tanpa lagu</option><option th:each="song : ${songs}" th:value="${song.id}" th:text="${song.title + ' — ' + song.artist}"></option></select></label>
-      <div class="form-actions"><a class="button secondary" th:href="@{/journal}">Batal</a><button class="button primary" type="submit">Simpan catatan</button></div>
-    </form>
-  </section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('journal')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar(${journalId != null ? 'Edit jurnal' : 'Catat mood'})}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page page--narrow">
+      <a class="back-link" th:href="@{/journal}">
+        <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Kembali ke jurnal
+      </a>
+
+      <section class="form-card reveal">
+        <p class="eyebrow">Jurnal mood</p>
+        <h1 th:text="${journalId != null ? 'Edit catatan' : 'Catat suasana hati'}">Catat mood</h1>
+        <p class="subheading">Tulis apa yang kamu rasakan hari ini dan lagu yang menemaninya.</p>
+
+        <form method="post" th:object="${form}" th:action="${journalId != null ? '/journal/' + journalId : '/journal'}">
+          <div class="form-grid">
+            <label>Mood saat ini
+              <input type="text" th:field="*{moodLabel}" maxlength="80" placeholder="Tenang, bersemangat, galau..." required>
+            </label>
+            <label>Tanggal
+              <input type="date" name="entryDate" th:value="${form.entryDate != null ? #temporals.format(form.entryDate, 'yyyy-MM-dd') : ''}" required>
+            </label>
+          </div>
+          <p class="field-error" th:errors="*{moodLabel}"></p>
+          <p class="field-error" th:errors="*{entryDate}"></p>
+
+          <label>Energi <span class="muted">(1 rendah — 5 tinggi)</span></label>
+          <div class="range-row">
+            <input type="range" th:field="*{energyLevel}" min="1" max="5" data-output="energy-output" oninput="document.getElementById('energy-output').value=this.value">
+            <output id="energy-output" th:text="${form.energyLevel}">3</output>
+          </div>
+          <p class="field-error" th:errors="*{energyLevel}"></p>
+
+          <label>Catatan
+            <textarea th:field="*{note}" maxlength="2000" rows="6" placeholder="Apa yang sedang kamu rasakan? Apa yang terjadi hari ini?" required></textarea>
+          </label>
+          <p class="field-error" th:errors="*{note}"></p>
+
+          <label>Lagu terkait <span class="muted">(opsional)</span>
+            <select th:field="*{linkedSongId}">
+              <option value="">Tanpa lagu</option>
+              <option th:each="song : ${songs}" th:value="${song.id}" th:text="${song.title + ' — ' + song.artist}"></option>
+            </select>
+          </label>
+
+          <div class="form-actions">
+            <a class="button secondary" th:href="@{/journal}">Batal</a>
+            <button class="button primary" type="submit">
+              <svg class="icon"><use href="#i-check"/></svg>
+              Simpan catatan
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

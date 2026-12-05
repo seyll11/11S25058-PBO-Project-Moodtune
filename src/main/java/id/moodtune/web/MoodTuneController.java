@@ -3,9 +3,13 @@ package id.moodtune.web;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import id.moodtune.domain.exception.DomainNotFoundException;
+import id.moodtune.model.Mood;
 import id.moodtune.model.MoodJournal;
+import id.moodtune.model.PlayEvent;
 import id.moodtune.model.Playlist;
 import id.moodtune.model.Song;
+import id.moodtune.usecase.MoodRecommendationService;
+import id.moodtune.usecase.PlayHistoryService;
 import id.moodtune.usecase.dto.GeneratedPlaylistDraft;
 import id.moodtune.usecase.dto.SoundscapeBlueprint;
 import id.moodtune.usecase.port.AudioSearchPort;
@@ -16,6 +20,7 @@ import id.moodtune.web.form.JournalForm;
 import id.moodtune.web.form.PlaylistForm;
 import id.moodtune.web.form.SongForm;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,6 +29,8 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -32,27 +39,73 @@ public class MoodTuneController {
     private final MusicService music;
     private final MusicAiPort gemini;
     private final AudioSearchPort audio;
+    private final MoodRecommendationService recommendations;
+    private final PlayHistoryService history;
     private final ObjectMapper objectMapper;
 
     public MoodTuneController(MusicService music, MusicAiPort gemini,
-                              AudioSearchPort audio, ObjectMapper objectMapper) {
+                              AudioSearchPort audio, MoodRecommendationService recommendations,
+                              PlayHistoryService history, ObjectMapper objectMapper) {
         this.music = music;
         this.gemini = gemini;
         this.audio = audio;
+        this.recommendations = recommendations;
+        this.history = history;
         this.objectMapper = objectMapper;
     }
 
     @GetMapping("/")
-    public String home(Model model) {
-        model.addAttribute("songs", music.songs());
-        model.addAttribute("playlists", music.playlists());
+    public String home(Model model, Authentication authentication) {
+        List<Song> songs = music.songs();
+        List<Playlist> playlists = music.playlists();
+        List<MoodJournal> journals = music.journals();
+        Mood currentMood = journals.stream().findFirst()
+                .flatMap(entry -> recommendations.resolveMood(entry.getMoodLabel()))
+                .orElse(null);
+        List<Song> recommended = recommendations.recommend(currentMood, songs, 6);
+        List<Playlist> popular = playlists.stream()
+                .sorted(Comparator.comparingInt((Playlist playlist) -> playlist.getTracks().size()).reversed()
+                        .thenComparing(Playlist::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(4)
+                .toList();
+        List<PlayEvent> recent = authentication == null || !authentication.isAuthenticated()
+                ? List.of() : history.recent(authentication.getName(), 6);
+
+        model.addAttribute("songs", songs);
+        model.addAttribute("playlists", playlists);
+        model.addAttribute("journals", journals);
+        model.addAttribute("recommendedSongs", recommended);
+        model.addAttribute("recommendationMood", currentMood);
+        model.addAttribute("recommendationReason", currentMood == null
+                ? "Pilihan terbaru dari koleksimu"
+                : "Dipilih untuk suasana " + currentMood.getLabel().toLowerCase());
+        model.addAttribute("popularPlaylists", popular);
+        model.addAttribute("recentPlays", recent);
+        model.addAttribute("journalCount", journals.size());
+        model.addAttribute("moods", Mood.values());
         model.addAttribute("activeTab", "home");
         return "home";
     }
 
     @GetMapping("/songs")
-    public String songs(Model model) {
-        model.addAttribute("songs", music.songs());
+    public String songs(@RequestParam(required = false) String q, Model model) {
+        List<Song> allSongs = music.songs();
+        List<Song> songs = allSongs;
+        if (q != null && !q.isBlank()) {
+            String needle = q.trim().toLowerCase();
+            songs = allSongs.stream()
+                    .filter(song -> contains(song.getTitle(), needle)
+                            || contains(song.getArtist(), needle)
+                            || contains(song.getGenre(), needle)
+                            || contains(song.getMoodNote(), needle))
+                    .toList();
+        }
+        model.addAttribute("songs", songs);
+        model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("totalSongCount", allSongs.size());
+        model.addAttribute("genres", allSongs.stream().map(Song::getGenre)
+                .filter(genre -> genre != null && !genre.isBlank())
+                .distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList());
         model.addAttribute("activeTab", "songs");
         return "songs";
     }
@@ -269,15 +322,13 @@ public class MoodTuneController {
 
     @GetMapping("/ai")
     public String aiPage(@RequestParam(required = false) String mood, Model model) {
+        Mood moodPreset = resolveMood(mood);
         model.addAttribute("activeTab", "ai");
         model.addAttribute("mode", "recommend");
-        model.addAttribute("prompt", switch (mood == null ? "" : mood) {
-            case "galau" -> "Aku sedang merasa galau. Rekomendasikan lagu yang bisa menemani dan membantu menenangkan suasana hati.";
-            case "semangat" -> "Aku ingin merasa lebih semangat. Rekomendasikan lagu yang energik untuk menemani aktivitasku.";
-            case "santai" -> "Aku ingin bersantai. Rekomendasikan lagu yang lembut dan menenangkan untuk menemani waktu istirahat.";
-            case "fokus" -> "Aku ingin fokus belajar atau bekerja. Rekomendasikan musik yang tidak mengganggu konsentrasi.";
-            default -> "";
-        });
+        model.addAttribute("mood", moodPreset == null ? "" : moodPreset.getSlug());
+        model.addAttribute("moodPreset", moodPreset);
+        model.addAttribute("prompt", moodPreset == null ? "" : moodPreset.getPrompt());
+        model.addAttribute("moods", Mood.values());
         return "ai";
     }
 
@@ -286,6 +337,9 @@ public class MoodTuneController {
         model.addAttribute("activeTab", "ai");
         model.addAttribute("mode", mode);
         model.addAttribute("prompt", prompt);
+        model.addAttribute("moods", Mood.values());
+        model.addAttribute("moodPreset", recommendations.resolveMood(prompt).orElse(null));
+        model.addAttribute("mood", recommendations.resolveMood(prompt).map(Mood::getSlug).orElse(""));
         if (!List.of("recommend", "playlist", "theme").contains(mode)) {
             model.addAttribute("error", "Mode AI tidak dikenal.");
             return "ai";
@@ -334,6 +388,7 @@ public class MoodTuneController {
         model.addAttribute("activeTab", "ai");
         model.addAttribute("mode", "recommend");
         model.addAttribute("prompt", "");
+        model.addAttribute("moods", Mood.values());
         if (prompt.isBlank()) {
             model.addAttribute("soundscapeError", "Masukkan suasana hati untuk membuat soundscape.");
             return "ai";
@@ -417,6 +472,30 @@ public class MoodTuneController {
 
     private Song linkedSong(Long id) {
         return id == null ? null : music.song(id);
+    }
+
+    private Mood resolveMood(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String value = raw.trim().toLowerCase();
+        return switch (value) {
+            case "galau" -> Mood.SAD;
+            case "semangat" -> Mood.ENERGETIC;
+            case "santai" -> Mood.RELAX;
+            case "fokus" -> Mood.FOCUS;
+            case "happy", "bahagia" -> Mood.HAPPY;
+            case "sad", "sedih" -> Mood.SAD;
+            case "relax" -> Mood.RELAX;
+            case "focus" -> Mood.FOCUS;
+            case "energetic" -> Mood.ENERGETIC;
+            case "romantic", "romantis" -> Mood.ROMANTIC;
+            default -> Mood.fromSlug(value).orElse(recommendations.resolveMood(value).orElse(null));
+        };
+    }
+
+    private boolean contains(String value, String needle) {
+        return value != null && value.toLowerCase().contains(needle);
     }
 
     static String geminiError(RestClientException exception) {

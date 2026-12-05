@@ -1,41 +1,183 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('AI Studio')}"></head>
-<body>
-<div th:replace="~{layout :: header('ai')}"></div>
-<main class="container">
-  <section class="page-heading"><div><p class="eyebrow">KURASI CERDAS</p><h1>AI Studio</h1><p class="subheading">Temukan musik dan susun ide playlist dari suasana hatimu.</p></div><span class="ai-badge">✦ AI</span></section>
-  <section class="ai-grid">
-    <article class="ai-card"><div class="ai-card-icon">⌁</div><h2>Rekomendasi mood</h2><p class="muted">Ceritakan suasana atau aktivitasmu. AI mencari lagu baru yang beragam dan hanya mencampurkan lagu koleksimu bila cocok.</p>
-      <form class="ai-request-form" method="post" th:action="@{/ai}"><input type="hidden" name="mode" value="recommend"><label>Suasana atau aktivitas<textarea name="prompt" rows="4" placeholder="Contoh: ingin fokus bekerja saat hujan..." required th:text="${mode == 'recommend' ? prompt : ''}"></textarea></label><button class="button primary ai-submit-button" type="submit">Dapatkan rekomendasi ✦</button><span class="ai-loading" role="status" aria-live="polite" hidden><span class="loading-spinner" aria-hidden="true"></span>AI sedang menyiapkan jawaban…</span></form>
-    </article>
-    <article class="ai-card"><div class="ai-card-icon">▤</div><h2>Rancang playlist</h2><p class="muted">Buat rancangan playlist baru berdasarkan tema, momen, atau aktivitas.</p>
-      <form class="ai-request-form" method="post" th:action="@{/ai}"><input type="hidden" name="mode" value="playlist"><label>Tema playlist<textarea name="prompt" rows="4" placeholder="Contoh: perjalanan malam di kota..." required th:text="${mode == 'playlist' ? prompt : ''}"></textarea></label><button class="button primary ai-submit-button" type="submit">Rancang playlist ✦</button><span class="ai-loading" role="status" aria-live="polite" hidden><span class="loading-spinner" aria-hidden="true"></span>AI sedang menyusun playlist…</span></form>
-    </article>
-    <article class="ai-card"><div class="ai-card-icon">♫</div><h2>Mood soundscape</h2><p class="muted">Buat komposisi ambient sintetis sesuai mood, langsung diputar di browser.</p>
-      <form class="ai-request-form" method="post" th:action="@{/ai/soundscape}"><label>Suasana untuk soundscape<textarea name="prompt" rows="3" placeholder="Contoh: hujan sore yang damai..." required></textarea></label><button class="button primary ai-submit-button" type="submit">Buat soundscape ✦</button><span class="ai-loading" role="status" aria-live="polite" hidden><span class="loading-spinner" aria-hidden="true"></span>AI sedang membuat soundscape…</span></form>
-    </article>
-  </section>
-  <section class="answer-card error-card" th:if="${error != null}"><strong>Belum bisa memproses permintaan</strong><p th:text="${error}"></p></section>
-  <section class="answer-card error-card" th:if="${soundscapeError != null}"><strong>Soundscape belum bisa dibuat</strong><p th:text="${soundscapeError}"></p></section>
-  <section class="answer-card" th:if="${soundscapeBlueprint != null}">
-    <div><p class="eyebrow">MOOD SOUNDSCAPE</p><h2 th:text="${soundscapeBlueprint.title}">Soundscape</h2><p class="muted" th:text="${soundscapeBlueprint.moodDescription}"></p></div>
-    <div id="soundscape-player" class="soundscape-controls" th:attr="data-blueprint=${soundscapeJson}">
-      <button id="soundscape-toggle" class="button primary" type="button">▶ Putar</button>
-      <label class="volume-control">Volume<input id="soundscape-volume" type="range" min="0" max="1" step="0.05" value="0.45"></label>
-      <span class="tag" id="soundscape-chord" th:text="${soundscapeBlueprint.scaleName}">Scale</span>
-      <span class="muted" id="soundscape-error" role="status"></span>
-    </div>
-  </section>
-  <section class="answer-card" th:if="${generatedDraft != null}">
-    <div class="row-between"><div><p class="eyebrow">RANCANGAN PLAYLIST</p><h2 th:text="${generatedDraft.name}">Nama playlist</h2></div><span class="tag" th:text="${generatedDraft.moodTag}">Mood</span></div>
-    <p class="muted" th:text="${generatedDraft.description}">Deskripsi playlist</p>
-    <ol class="draft-tracks"><li th:each="track : ${generatedDraft.tracks}"><strong th:text="${track.title}">Judul</strong><span th:text="${' — ' + track.artist + ' · ' + track.genre}"></span><small class="muted block" th:text="${track.reason}"></small></li></ol>
-    <form method="post" th:action="@{/ai/save}"><button class="button primary" type="submit">Simpan playlist ke koleksi</button></form>
-  </section>
-  <section class="answer-card" th:if="${answer != null}"><div class="row-between"><div><p class="eyebrow">HASIL KURASI</p><h2>Untuk suasana yang kamu cari</h2></div><span class="ai-badge">✦ AI</span></div><div class="answer-text" th:text="${answer}"></div></section>
-  <aside class="setup-note" th:if="${answer == null && generatedDraft == null && soundscapeBlueprint == null && error == null && soundscapeError == null}">AI Studio membutuhkan <code>GEMINI_API_KEY</code>. Atur environment variable tersebut sebelum meminta rekomendasi.</aside>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('ai')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('AI Studio')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="home-welcome">
+        <div>
+          <p class="eyebrow">Kurasi cerdas</p>
+          <h1>AI Studio</h1>
+          <p>Temukan musik dan susun ide playlist dari suasana hatimu.</p>
+        </div>
+        <span class="ai-badge"><svg class="icon"><use href="#i-sparkles"/></svg>Ditenagai Gemini</span>
+      </section>
+
+      <section class="panel reveal" style="margin-top: 16px;">
+        <div class="panel-head" style="margin-bottom: 10px;">
+          <div>
+            <p class="eyebrow">Mulai cepat</p>
+            <h2>Pilih suasana hati</h2>
+            <p>Preset ini akan mengisi prompt secara otomatis.</p>
+          </div>
+        </div>
+        <div class="mood-presets">
+          <a th:each="moodOption : ${moods}" th:href="@{/ai(mood=${moodOption.slug})}"
+             th:classappend="${mood == moodOption.slug} ? ' is-active'">
+            <svg class="icon" style="width: 13px; height: 13px;"><use th:href="${'#i-' + moodOption.icon}"/></svg>
+            <span th:text="${moodOption.label}">Happy</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="ai-grid" style="margin-top: 16px;">
+        <article class="ai-card reveal">
+          <span class="ai-card-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+          <h2>Rekomendasi mood</h2>
+          <p class="muted">Ceritakan suasana atau aktivitasmu. AI mencari lagu baru yang beragam dan hanya mencampurkan lagu koleksimu bila cocok.</p>
+          <form class="ai-request-form" method="post" th:action="@{/ai}">
+            <input type="hidden" name="mode" value="recommend">
+            <label>Suasana atau aktivitas
+              <textarea name="prompt" rows="4" placeholder="Contoh: ingin fokus bekerja saat hujan..." required th:text="${mode == 'recommend' ? prompt : ''}"></textarea>
+            </label>
+            <button class="button primary ai-submit-button" type="submit">
+              <svg class="icon"><use href="#i-sparkles"/></svg>
+              Dapatkan rekomendasi
+            </button>
+            <span class="ai-loading" role="status" aria-live="polite" hidden>
+              <span class="loading-spinner" aria-hidden="true"></span>
+              AI sedang menyiapkan jawaban…
+            </span>
+          </form>
+        </article>
+
+        <article class="ai-card reveal">
+          <span class="ai-card-icon"><svg class="icon"><use href="#i-playlist"/></svg></span>
+          <h2>Rancang playlist</h2>
+          <p class="muted">Buat rancangan playlist baru berdasarkan tema, momen, atau aktivitas yang kamu bayangkan.</p>
+          <form class="ai-request-form" method="post" th:action="@{/ai}">
+            <input type="hidden" name="mode" value="playlist">
+            <label>Tema playlist
+              <textarea name="prompt" rows="4" placeholder="Contoh: perjalanan malam di kota..." required th:text="${mode == 'playlist' ? prompt : ''}"></textarea>
+            </label>
+            <button class="button primary ai-submit-button" type="submit">
+              <svg class="icon"><use href="#i-playlist"/></svg>
+              Rancang playlist
+            </button>
+            <span class="ai-loading" role="status" aria-live="polite" hidden>
+              <span class="loading-spinner" aria-hidden="true"></span>
+              AI sedang menyusun playlist…
+            </span>
+          </form>
+        </article>
+
+        <article class="ai-card reveal">
+          <span class="ai-card-icon"><svg class="icon"><use href="#i-headphones"/></svg></span>
+          <h2>Mood soundscape</h2>
+          <p class="muted">Buat komposisi ambient sintetis sesuai mood, langsung diputar di browser tanpa file tambahan.</p>
+          <form class="ai-request-form" method="post" th:action="@{/ai/soundscape}">
+            <label>Suasana untuk soundscape
+              <textarea name="prompt" rows="4" placeholder="Contoh: hujan sore yang damai..." required></textarea>
+            </label>
+            <button class="button primary ai-submit-button" type="submit">
+              <svg class="icon"><use href="#i-music"/></svg>
+              Buat soundscape
+            </button>
+            <span class="ai-loading" role="status" aria-live="polite" hidden>
+              <span class="loading-spinner" aria-hidden="true"></span>
+              AI sedang membuat soundscape…
+            </span>
+          </form>
+        </article>
+      </section>
+
+      <section class="answer-card error-card" th:if="${error != null}">
+        <strong>Belum bisa memproses permintaan</strong>
+        <p th:text="${error}"></p>
+      </section>
+      <section class="answer-card error-card" th:if="${soundscapeError != null}">
+        <strong>Soundscape belum bisa dibuat</strong>
+        <p th:text="${soundscapeError}"></p>
+      </section>
+
+      <section class="answer-card reveal" th:if="${soundscapeBlueprint != null}">
+        <div class="row-between">
+          <div>
+            <p class="eyebrow">Mood soundscape</p>
+            <h2 th:text="${soundscapeBlueprint.title}">Soundscape</h2>
+            <p class="muted" th:text="${soundscapeBlueprint.moodDescription}"></p>
+          </div>
+          <span class="tag" th:text="${soundscapeBlueprint.bpm} + ' BPM'">60 BPM</span>
+        </div>
+        <div id="soundscape-player" class="soundscape-controls" th:attr="data-blueprint=${soundscapeJson}">
+          <button id="soundscape-toggle" class="button primary" type="button">
+            <svg class="icon"><use href="#i-play"/></svg>
+            Putar
+          </button>
+          <label class="volume-control">Volume
+            <input id="soundscape-volume" type="range" min="0" max="1" step="0.05" value="0.45">
+          </label>
+          <span class="tag" id="soundscape-chord" th:text="${soundscapeBlueprint.scaleName}">Scale</span>
+          <span class="muted" id="soundscape-error" role="status"></span>
+        </div>
+      </section>
+
+      <section class="answer-card reveal" th:if="${generatedDraft != null}">
+        <div class="row-between">
+          <div>
+            <p class="eyebrow">Rancangan playlist</p>
+            <h2 th:text="${generatedDraft.name}">Nama playlist</h2>
+          </div>
+          <span class="tag" th:text="${generatedDraft.moodTag}">Mood</span>
+        </div>
+        <p class="muted" th:text="${generatedDraft.description}">Deskripsi playlist</p>
+        <ol class="draft-tracks">
+          <li th:each="track : ${generatedDraft.tracks}">
+            <strong th:text="${track.title}">Judul</strong>
+            <span th:text="${' — ' + track.artist + ' · ' + track.genre}"></span>
+            <small class="muted block" th:text="${track.reason}"></small>
+          </li>
+        </ol>
+        <form method="post" th:action="@{/ai/save}">
+          <button class="button primary" type="submit">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            Simpan playlist ke koleksi
+          </button>
+        </form>
+      </section>
+
+      <section class="answer-card reveal" th:if="${answer != null}">
+        <div class="row-between">
+          <div>
+            <p class="eyebrow">Hasil kurasi</p>
+            <h2>Untuk suasana yang kamu cari</h2>
+          </div>
+          <span class="ai-badge"><svg class="icon"><use href="#i-sparkles"/></svg>AI</span>
+        </div>
+        <div class="answer-text" th:text="${answer}"></div>
+      </section>
+
+      <aside class="setup-note" th:if="${answer == null && generatedDraft == null && soundscapeBlueprint == null && error == null && soundscapeError == null}">
+        <svg class="icon" style="width: 15px; height: 15px; vertical-align: -2px;"><use href="#i-lock"/></svg>
+        AI Studio membutuhkan <code>GEMINI_API_KEY</code>. Atur environment variable tersebut sebelum meminta rekomendasi.
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 <script th:src="@{/js/ai-loading.js}" defer></script>
 <script th:src="@{/js/soundscape.js}" defer></script>
 </body>

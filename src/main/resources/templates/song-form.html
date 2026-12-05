@@ -1,28 +1,71 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${songId != null ? 'Edit Lagu' : 'Tambah Lagu'})}"></head>
-<body>
-<div th:replace="~{layout :: header('songs')}"></div>
-<main class="container narrow">
-  <a class="back-link" th:href="@{/songs}">← Kembali ke koleksi</a>
-  <section class="form-card">
-    <p class="eyebrow">KOLEKSI MUSIK</p>
-    <h1 th:text="${songId != null ? 'Edit lagu' : 'Tambah lagu'}">Tambah lagu</h1>
-    <form method="post" th:object="${form}" th:action="${songId != null ? '/songs/' + songId : '/songs'}">
-      <label>Judul lagu<input type="text" th:field="*{title}" maxlength="160" required></label>
-      <p class="field-error" th:errors="*{title}"></p>
-      <label>Artis<input type="text" th:field="*{artist}" maxlength="160" required></label>
-      <p class="field-error" th:errors="*{artist}"></p>
-      <div class="form-grid">
-        <label>Genre<input type="text" th:field="*{genre}" maxlength="80" placeholder="Pop, Jazz, Rock..." required></label>
-        <label>Tahun rilis<input type="number" th:field="*{releaseYear}" min="1900" max="2030" required></label>
-      </div>
-      <p class="field-error" th:errors="*{genre}"></p><p class="field-error" th:errors="*{releaseYear}"></p>
-      <label>Catatan suasana hati <span class="muted">(opsional)</span><textarea th:field="*{moodNote}" maxlength="500" rows="3" placeholder="Kenangan atau suasana yang terkait dengan lagu ini"></textarea></label>
-      <p class="field-error" th:errors="*{moodNote}"></p>
-      <div class="form-actions"><a class="button secondary" th:href="@{/songs}">Batal</a><button class="button primary" type="submit">Simpan lagu</button></div>
-    </form>
-  </section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('songs')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar(${songId != null ? 'Edit lagu' : 'Tambah lagu'})}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page page--narrow">
+      <a class="back-link" th:href="@{/songs}">
+        <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Kembali ke koleksi
+      </a>
+
+      <section class="form-card reveal">
+        <p class="eyebrow">Koleksi musik</p>
+        <h1 th:text="${songId != null ? 'Edit lagu' : 'Tambah lagu'}">Tambah lagu</h1>
+        <p class="subheading">Simpan detail lagu agar MoodTune bisa merekomendasikannya di momen yang tepat.</p>
+
+        <form method="post" th:object="${form}" th:action="${songId != null ? '/songs/' + songId : '/songs'}">
+          <label>Judul lagu
+            <input type="text" th:field="*{title}" maxlength="160" placeholder="Judul lengkap lagu" required autofocus>
+          </label>
+          <p class="field-error" th:errors="*{title}"></p>
+
+          <label>Artis
+            <input type="text" th:field="*{artist}" maxlength="160" placeholder="Nama artis atau band" required>
+          </label>
+          <p class="field-error" th:errors="*{artist}"></p>
+
+          <div class="form-grid">
+            <label>Genre
+              <input type="text" th:field="*{genre}" maxlength="80" placeholder="Pop, Jazz, Rock..." required>
+            </label>
+            <label>Tahun rilis
+              <input type="number" th:field="*{releaseYear}" min="1900" max="2030" required>
+            </label>
+          </div>
+          <p class="field-error" th:errors="*{genre}"></p>
+          <p class="field-error" th:errors="*{releaseYear}"></p>
+
+          <label>Catatan suasana hati <span class="muted">(opsional)</span>
+            <textarea th:field="*{moodNote}" maxlength="500" rows="4" placeholder="Kenangan atau suasana yang terkait dengan lagu ini"></textarea>
+          </label>
+          <p class="field-error" th:errors="*{moodNote}"></p>
+
+          <div class="form-actions">
+            <a class="button secondary" th:href="@{/songs}">Batal</a>
+            <button class="button primary" type="submit">
+              <svg class="icon"><use href="#i-check"/></svg>
+              Simpan lagu
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

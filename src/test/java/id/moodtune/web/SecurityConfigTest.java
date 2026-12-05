@@ -45,7 +45,7 @@ class SecurityConfigTest {
                         .param("username", "admin")
                         .param("password", "admin23"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/songs"))
+                .andExpect(redirectedUrl("/"))
                 .andExpect(authenticated().withUsername("admin"))
                 .andReturn();
 

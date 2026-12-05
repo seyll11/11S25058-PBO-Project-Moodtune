@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Admin Dashboard')}"></head>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('admin')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Admin dashboard')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="admin-hero reveal">
+        <div>
+          <p class="eyebrow">Control room</p>
+          <h1>Dashboard administrator</h1>
+          <p>Pantau pengguna, koleksi musik, dan aktivitas mendengarkan MoodTune secara real-time.</p>
+        </div>
+        <div class="page-actions">
+          <a class="button light" th:href="@{/admin/users/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            Tambah pengguna
+          </a>
+          <a class="button secondary" th:href="@{/admin/music}">Kelola musik</a>
+        </div>
+      </section>
+
+      <section class="stat-grid" style="margin-top: 16px;">
+        <article class="stat-card reveal">
+          <span class="stat-icon"><svg class="icon"><use href="#i-users"/></svg></span>
+          <p>Total pengguna</p>
+          <strong th:text="${totalUsers}">0</strong>
+          <span class="stat-delta">
+            <svg class="icon"><use href="#i-arrow-up-right"/></svg>
+            <span th:text="${newUsersThisMonth} + ' baru bulan ini'">0 baru bulan ini</span>
+          </span>
+        </article>
+        <article class="stat-card reveal">
+          <span class="stat-icon"><svg class="icon"><use href="#i-check"/></svg></span>
+          <p>Pengguna aktif</p>
+          <strong th:text="${activeUsers}">0</strong>
+          <span class="stat-delta">
+            <svg class="icon"><use href="#i-shield"/></svg>
+            <span th:text="${adminUsers} + ' admin aktif'">0 admin aktif</span>
+          </span>
+        </article>
+        <article class="stat-card reveal">
+          <span class="stat-icon"><svg class="icon"><use href="#i-music"/></svg></span>
+          <p>Lagu di koleksi</p>
+          <strong th:text="${insights.totalSongs}">0</strong>
+          <span class="stat-delta">
+            <svg class="icon"><use href="#i-playlist"/></svg>
+            <span th:text="${insights.totalPlaylists} + ' playlist'">0 playlist</span>
+          </span>
+        </article>
+        <article class="stat-card reveal">
+          <span class="stat-icon"><svg class="icon"><use href="#i-headphones"/></svg></span>
+          <p>Total pemutaran</p>
+          <strong th:text="${totalPlays}">0</strong>
+          <span class="stat-delta">
+            <svg class="icon"><use href="#i-journal"/></svg>
+            <span th:text="${insights.totalJournalEntries} + ' jurnal mood'">0 jurnal mood</span>
+          </span>
+        </article>
+      </section>
+
+      <section class="admin-grid">
+        <article class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Aktivitas</p>
+              <h2>7 hari terakhir</h2>
+              <p>Jumlah lagu yang diputar setiap hari.</p>
+            </div>
+            <span class="tag" th:text="${totalPlays} + ' total'">0 total</span>
+          </div>
+          <div class="chart" role="img" aria-label="Grafik aktivitas tujuh hari terakhir">
+            <div class="chart-bar" th:each="day, stat : ${activity}" th:classappend="${stat.last} ? ' is-today'">
+              <span class="chart-bar__value" th:text="${day.count}">0</span>
+              <span class="chart-bar__track">
+                <span class="chart-bar__fill" th:style="${'height:' + day.percent + '%'}"></span>
+              </span>
+              <span class="chart-bar__label" th:text="${day.label}">Sen</span>
+            </div>
+          </div>
+          <div class="summary-strip">
+            <div><span>Lagu</span><strong th:text="${insights.totalSongs}">0</strong></div>
+            <div><span>Playlist</span><strong th:text="${insights.totalPlaylists}">0</strong></div>
+            <div><span>Artis</span><strong th:text="${insights.uniqueArtists}">0</strong></div>
+            <div><span>Jurnal</span><strong th:text="${insights.totalJournalEntries}">0</strong></div>
+          </div>
+        </article>
+
+        <article class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Terbaru</p>
+              <h2>Aktivitas pemutaran</h2>
+              <p>Delapan pemutaran paling baru.</p>
+            </div>
+            <span class="stat-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+          </div>
+          <p class="empty-inline" th:if="${#lists.isEmpty(recentPlays)}">Belum ada aktivitas pemutaran.</p>
+          <div class="admin-list">
+            <div class="admin-list-item" th:each="play : ${recentPlays}">
+              <span class="song-cover" th:classappend="${play.video} ? ' song-cover--alt'">
+                <svg class="icon"><use th:href="${play.video ? '#i-headphones' : '#i-music'}"/></svg>
+              </span>
+              <div class="admin-list-item__copy">
+                <strong th:text="${play.title}">Judul</strong>
+                <span th:text="${(play.artist ?: 'MoodTune') + ' · @' + play.username}">Artis</span>
+              </div>
+              <time th:text="${#temporals.format(play.playedAt, 'HH:mm')}">10:00</time>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="admin-grid">
+        <article class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Pengguna</p>
+              <h2>Pendaftar terbaru</h2>
+              <p>Lima akun yang paling baru bergabung.</p>
+            </div>
+            <a class="section-link" th:href="@{/admin/users}">Kelola <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Pengguna</th><th>Role</th><th>Status</th><th>Bergabung</th></tr></thead>
+                <tbody>
+                <tr th:each="user : ${recentUsers}">
+                  <td>
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                      <span class="avatar" th:classappend="${' avatar--' + user.avatarVariant}" th:text="${user.initials}">M</span>
+                      <div class="song-row__title">
+                        <strong th:text="${user.displayName ?: user.username}">Nama</strong>
+                        <span th:text="${'@' + user.username}">@username</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" th:classappend="${user.admin} ? ' badge--admin' : ' badge--user'" th:text="${user.role.label}">Listener</span></td>
+                  <td><span class="badge" th:classappend="${user.active} ? ' badge--success' : ' badge--danger'" th:text="${user.active ? 'Aktif' : 'Nonaktif'}">Aktif</span></td>
+                  <td class="muted" th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Playlist</p>
+              <h2>Playlist terpopuler</h2>
+              <p>Berdasarkan jumlah lagu tersimpan.</p>
+            </div>
+            <a class="section-link" th:href="@{/admin/playlists}">Semua <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <p class="empty-inline" th:if="${#lists.isEmpty(popularPlaylists)}">Belum ada playlist.</p>
+          <div class="admin-list">
+            <a class="admin-list-item" th:each="playlist : ${popularPlaylists}" th:href="@{/playlists/{id}(id=${playlist.id})}">
+              <span class="song-cover"><svg class="icon"><use href="#i-playlist"/></svg></span>
+              <div class="admin-list-item__copy">
+                <strong th:text="${playlist.name}">Playlist</strong>
+                <span th:text="${playlist.moodTag ?: 'MoodTune mix'}">Mood</span>
+              </div>
+              <span class="tag" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Admin control room · Spring Boot</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

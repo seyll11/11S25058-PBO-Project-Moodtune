@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Admin · Pengguna')}"></head>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('admin')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Admin · Pengguna')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Manajemen akses</p>
+          <h1>Pengguna</h1>
+          <p class="subheading">Kelola akun, role, status aktif, dan reset password pengguna MoodTune.</p>
+        </div>
+        <a class="button primary" th:href="@{/admin/users/new}">
+          <svg class="icon"><use href="#i-plus"/></svg>
+          Tambah pengguna
+        </a>
+      </section>
+
+      <section class="stat-grid" style="margin-bottom: 16px;">
+        <article class="stat-card">
+          <span class="stat-icon"><svg class="icon"><use href="#i-users"/></svg></span>
+          <p>Total akun</p><strong th:text="${totalUsers}">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon"><svg class="icon"><use href="#i-check"/></svg></span>
+          <p>Aktif</p><strong th:text="${activeUsers}">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+          <p>Admin aktif</p><strong th:text="${totalAdmins}">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon"><svg class="icon"><use href="#i-search"/></svg></span>
+          <p>Hasil filter</p><strong th:text="${users.size()}">0</strong>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="admin-toolbar">
+          <form class="search-bar" method="get" th:action="@{/admin/users}" role="search">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Cari username, nama, atau email..." aria-label="Cari pengguna">
+            <button class="button small secondary" type="submit">Cari</button>
+          </form>
+          <span class="admin-toolbar-meta">
+            <span th:text="${users.size()}">0</span> pengguna ditampilkan
+          </span>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(users)}" style="padding: 34px 18px;">
+          <span class="empty-icon"><svg class="icon"><use href="#i-users"/></svg></span>
+          <h2>Pengguna tidak ditemukan</h2>
+          <p th:text="${q != null && !q.isBlank() ? 'Coba kata kunci lain atau reset pencarian.' : 'Belum ada pengguna terdaftar.'}">Tidak ada data.</p>
+          <a class="button secondary" th:if="${q != null && !q.isBlank()}" th:href="@{/admin/users}">Reset pencarian</a>
+        </div>
+
+        <div class="table-card" th:unless="${#lists.isEmpty(users)}">
+          <div class="table-scroll">
+            <table>
+              <thead>
+              <tr><th>Pengguna</th><th>Email</th><th>Role</th><th>Status</th><th>Login terakhir</th><th><span class="sr-only">Aksi</span></th></tr>
+              </thead>
+              <tbody>
+              <tr th:each="user : ${users}">
+                <td>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="avatar" th:classappend="${' avatar--' + user.avatarVariant}" th:text="${user.initials}">M</span>
+                    <div class="song-row__title">
+                      <strong>
+                        <span th:text="${user.displayName ?: user.username}">Nama</span>
+                        <span class="tag" th:if="${currentUser != null && user.username == currentUser.username}" style="margin-left: 5px;">Kamu</span>
+                      </strong>
+                      <span th:text="${'@' + user.username}">@username</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="muted" th:text="${user.email ?: '—'}">email@example.com</td>
+                <td><span class="badge" th:classappend="${user.admin} ? ' badge--admin' : ' badge--user'" th:text="${user.role.label}">Listener</span></td>
+                <td><span class="badge" th:classappend="${user.active} ? ' badge--success' : ' badge--danger'" th:text="${user.active ? 'Aktif' : 'Nonaktif'}">Aktif</span></td>
+                <td class="muted" th:text="${user.lastLoginAt != null ? #temporals.format(user.lastLoginAt, 'dd MMM · HH:mm') : 'Belum pernah'}">Belum pernah</td>
+                <td class="actions">
+                  <a class="icon-button" th:href="@{/admin/users/{id}/edit(id=${user.id})}" title="Edit pengguna" aria-label="Edit pengguna">
+                    <svg class="icon"><use href="#i-edit"/></svg>
+                  </a>
+                  <form method="post" th:action="@{/admin/users/{id}/toggle(id=${user.id})}"
+                        th:if="${currentUser == null || user.username != currentUser.username}"
+                        onsubmit="return confirm('Ubah status aktif akun ini?')">
+                    <button class="icon-button" type="submit" th:title="${user.active ? 'Nonaktifkan' : 'Aktifkan'}" th:attr="aria-label=${user.active ? 'Nonaktifkan pengguna' : 'Aktifkan pengguna'}">
+                      <svg class="icon"><use th:href="${user.active ? '#i-pause' : '#i-check'}"/></svg>
+                    </button>
+                  </form>
+                  <form method="post" th:action="@{/admin/users/{id}/delete(id=${user.id})}"
+                        th:if="${currentUser == null || user.username != currentUser.username}"
+                        onsubmit="return confirm('Hapus pengguna ini beserta riwayat pemutarannya?')">
+                    <button class="icon-button" type="submit" title="Hapus pengguna" aria-label="Hapus pengguna">
+                      <svg class="icon"><use href="#i-trash"/></svg>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-foot" th:text="${users.size()} + ' akun ditampilkan'">0 akun</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Admin control room · Spring Boot</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

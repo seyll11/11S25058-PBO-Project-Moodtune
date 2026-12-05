@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Daftar')}"></head>
+<body class="auth-body">
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="7" rx="2"/><rect x="17.5" y="14" width="4" height="7" rx="2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></symbol>
+</svg>
+
+<main class="auth-shell">
+  <section class="auth-visual">
+    <a class="sidebar-brand" th:href="@{/}" aria-label="MoodTune beranda">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-wave"></span></span>
+      <span class="brand-copy">MoodTune<small>music, in your mood</small></span>
+    </a>
+
+    <div>
+      <p class="eyebrow">Mulai perjalananmu</p>
+      <h1>Satu akun untuk semua suasana.</h1>
+      <p>Simpan lagu favorit, rangkai playlist, catat jurnal mood, dan biarkan musik menemani setiap harimu.</p>
+      <div class="auth-badges" style="margin-top: 22px;">
+        <span class="auth-badge"><svg class="icon"><use href="#i-headphones"/></svg>Player modern</span>
+        <span class="auth-badge"><svg class="icon"><use href="#i-sparkles"/></svg>Rekomendasi cerdas</span>
+        <span class="auth-badge"><svg class="icon"><use href="#i-heart"/></svg>Gratis selamanya</span>
+      </div>
+    </div>
+
+    <p class="eyebrow" style="position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.55);">MoodTune · music, in your mood</p>
+    <span class="auth-art" aria-hidden="true"></span>
+  </section>
+
+  <section class="auth-panel">
+    <a class="auth-back" th:href="@{/login}">
+      <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+      Sudah punya akun? Masuk
+    </a>
+    <p class="eyebrow">Bergabung dengan MoodTune</p>
+    <h2>Buat akun baru</h2>
+    <p class="subheading">Lengkapi data di bawah. Butuh waktu kurang dari satu menit.</p>
+
+    <form method="post" th:object="${form}" th:action="@{/register}">
+      <div class="answer-card error-card auth-alert" role="alert" th:if="${#fields.hasGlobalErrors()}">
+        <strong>Pendaftaran belum berhasil</strong>
+        <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Periksa kembali data yang kamu masukkan.</p>
+      </div>
+      <label for="username">Username
+        <span class="auth-input-icon">
+          <svg class="icon"><use href="#i-user"/></svg>
+          <input id="username" type="text" th:field="*{username}" autocomplete="username" placeholder="huruf, angka, titik, garis bawah" maxlength="40" required autofocus>
+        </span>
+      </label>
+      <p class="field-error" th:errors="*{username}"></p>
+
+      <label for="displayName">Nama tampilan
+        <input id="displayName" type="text" th:field="*{displayName}" autocomplete="name" placeholder="Nama yang ingin ditampilkan" maxlength="80" required>
+      </label>
+      <p class="field-error" th:errors="*{displayName}"></p>
+
+      <label for="email">Email <span class="muted">(opsional)</span>
+        <span class="auth-input-icon">
+          <svg class="icon"><use href="#i-mail"/></svg>
+          <input id="email" type="email" th:field="*{email}" autocomplete="email" placeholder="nama@email.com" maxlength="160">
+        </span>
+      </label>
+      <p class="field-error" th:errors="*{email}"></p>
+
+      <label for="password">Password
+        <span class="auth-input-icon">
+          <svg class="icon"><use href="#i-lock"/></svg>
+          <input id="password" type="password" th:field="*{password}" autocomplete="new-password" placeholder="Minimal 8 karakter" maxlength="72" required>
+        </span>
+      </label>
+      <p class="field-error" th:errors="*{password}"></p>
+
+      <label for="confirmPassword">Konfirmasi password
+        <span class="auth-input-icon">
+          <svg class="icon"><use href="#i-lock"/></svg>
+          <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" placeholder="Ulangi password" maxlength="72" required>
+        </span>
+      </label>
+      <p class="field-error" th:errors="*{confirmPassword}"></p>
+
+      <button class="button primary auth-submit" type="submit">Buat akun MoodTune</button>
+    </form>
+
+    <div class="auth-divider">atau</div>
+    <p class="auth-footnote">Sudah punya akun? <a class="auth-link" th:href="@{/login}">Masuk di sini</a></p>
+  </section>
+</main>
+
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

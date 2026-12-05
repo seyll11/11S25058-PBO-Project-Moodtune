@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Admin · Playlist')}"></head>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('admin')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Admin · Playlist')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Kurasi</p>
+          <h1>Playlist admin</h1>
+          <p class="subheading">Pantau dan rapikan semua playlist yang tersimpan di MoodTune.</p>
+        </div>
+        <div class="page-actions">
+          <a class="button secondary" th:href="@{/admin/music}">
+            <svg class="icon"><use href="#i-music"/></svg>
+            Manajemen musik
+          </a>
+          <a class="button primary" th:href="@{/playlists/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            Buat playlist
+          </a>
+        </div>
+      </section>
+
+      <section class="panel reveal" style="margin-bottom: 16px;">
+        <div class="admin-toolbar">
+          <form class="search-bar" method="get" th:action="@{/admin/playlists}" role="search">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" name="q" th:value="${q}" placeholder="Cari nama atau mood playlist..." aria-label="Cari playlist">
+            <button class="button small secondary" type="submit">Cari</button>
+          </form>
+          <span class="admin-toolbar-meta">
+            <span th:text="${playlists.size()}">0</span> playlist ditampilkan
+          </span>
+        </div>
+      </section>
+
+      <section class="empty-state reveal" th:if="${#lists.isEmpty(playlists)}">
+        <span class="empty-icon"><svg class="icon"><use href="#i-playlist"/></svg></span>
+        <h2 th:text="${q != null && !q.isBlank() ? 'Playlist tidak ditemukan' : 'Belum ada playlist'}">Belum ada playlist</h2>
+        <p th:text="${q != null && !q.isBlank() ? 'Coba kata kunci lain atau reset pencarian.' : 'Buat playlist pertama untuk mulai mengurasi musik.'}">Buat playlist pertama.</p>
+        <a class="button secondary" th:if="${q != null && !q.isBlank()}" th:href="@{/admin/playlists}">Reset pencarian</a>
+      </section>
+
+      <section class="card-grid card-grid--playlists" th:unless="${#lists.isEmpty(playlists)}">
+        <article class="playlist-card reveal" th:each="playlist : ${playlists}">
+          <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}" th:attr="aria-label=|Buka ${playlist.name}|">
+            <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
+            <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
+            <span class="cover-label" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</span>
+          </a>
+          <div class="playlist-info">
+            <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Playlist</a></h3>
+            <p class="clamp" th:text="${playlist.description ?: 'Belum ada deskripsi.'}">Deskripsi</p>
+            <div class="playlist-meta">
+              <span class="tag" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span>
+              <span class="muted" style="font-size: 10.5px;" th:text="${#temporals.format(playlist.updatedAt, 'dd MMM yyyy')}">Hari ini</span>
+            </div>
+            <div class="playlist-actions">
+              <a class="button small secondary" th:href="@{/playlists/{id}(id=${playlist.id})}">Buka</a>
+              <a class="button small ghost" th:href="@{/playlists/{id}/edit(id=${playlist.id})}" aria-label="Edit playlist">
+                <svg class="icon"><use href="#i-edit"/></svg>
+              </a>
+              <form method="post" th:action="@{/playlists/{id}/delete(id=${playlist.id})}" onsubmit="return confirm('Hapus playlist ini?')">
+                <button class="button small danger" type="submit" aria-label="Hapus playlist">
+                  <svg class="icon"><use href="#i-trash"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Admin control room · Spring Boot</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

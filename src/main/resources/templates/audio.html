@@ -1,55 +1,140 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Dengarkan')}"></head>
-<body>
-<div th:replace="~{layout :: header('audio')}"></div>
-<main class="container narrow">
-  <section class="page-heading"><div><p class="eyebrow">MUSIC PLAYER</p><h1>Dengarkan</h1><p class="subheading">Putar cuplikan audio atau cari versi lagu di YouTube.</p></div></section>
-  <section class="form-card">
-    <form method="get" th:action="@{/audio}">
-      <label>Judul lagu<input name="title" type="text" maxlength="160" required placeholder="Masukkan judul lagu" th:value="${title}"></label>
-      <label>Artis<input name="artist" type="text" maxlength="160" placeholder="Nama artis" th:value="${artist}"></label>
-      <button class="button primary" type="submit">Cari audio</button>
-    </form>
-    <div th:if="${previewError != null}" class="notice error-card" th:text="${previewError}"></div>
-    <section class="audio-result" th:if="${preview != null}">
-      <p class="eyebrow">PRATINJAU RESMI</p>
-      <div th:if="${preview.found}">
-        <h2 th:text="${preview.trackName}">Judul lagu</h2><p class="muted" th:text="${preview.artistName}">Artis</p>
-        <button class="button primary mini-audio-play" type="button"
-            th:attr="data-audio-url=${preview.previewUrl},data-track-title=${preview.trackName},data-track-artist=${preview.artistName}">
-          ▶ Putar pratinjau
-        </button>
-        <a class="external-link" th:if="${!#strings.isEmpty(preview.trackViewUrl)}" th:href="${preview.trackViewUrl}" target="_blank" rel="noopener noreferrer">Buka lagu di Apple Music ↗</a>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('audio')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Dengarkan')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Music player</p>
+          <h1>Dengarkan</h1>
+          <p class="subheading">Putar cuplikan audio resmi atau cari versi lagu di YouTube, langsung dari MoodTune.</p>
+        </div>
+        <span class="tag">
+          <svg class="icon" style="width: 13px; height: 13px;"><use href="#i-volume"/></svg>
+          Mini-player aktif
+        </span>
+      </section>
+
+      <div class="audio-grid">
+        <section class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Cari musik</p>
+              <h2>Putar lagu</h2>
+              <p>Masukkan judul dan artis untuk mencari pratinjau audio serta video.</p>
+            </div>
+            <span class="stat-icon"><svg class="icon"><use href="#i-search"/></svg></span>
+          </div>
+
+          <form method="get" th:action="@{/audio}">
+            <div class="field-row">
+              <label>Judul lagu
+                <input name="title" type="text" maxlength="160" required placeholder="Masukkan judul lagu" th:value="${title}">
+              </label>
+              <label>Artis
+                <input name="artist" type="text" maxlength="160" placeholder="Nama artis" th:value="${artist}">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="button primary" type="submit">
+                <svg class="icon"><use href="#i-search"/></svg>
+                Cari audio
+              </button>
+            </div>
+          </form>
+
+          <div class="answer-card error-card" th:if="${previewError != null}">
+            <strong>Pratinjau belum tersedia</strong>
+            <p th:text="${previewError}">Pratinjau audio tidak dapat dimuat.</p>
+          </div>
+
+          <section class="audio-result" th:if="${preview != null}">
+            <p class="eyebrow">Pratinjau resmi</p>
+            <h2 th:text="${'Pratinjau ' + (title != null ? title : preview.trackName)}">Pratinjau Example Song</h2>
+            <div th:if="${preview.found}">
+              <p class="muted" th:text="${preview.artistName}">Artis</p>
+              <button class="button primary mini-audio-play" type="button"
+                  th:attr="data-audio-url=${preview.previewUrl},data-track-title=${preview.trackName},data-track-artist=${preview.artistName}">
+                <svg class="icon"><use href="#i-play"/></svg>
+                Putar pratinjau
+              </button>
+              <a class="external-link" th:if="${!#strings.isEmpty(preview.trackViewUrl)}" th:href="${preview.trackViewUrl}" target="_blank" rel="noopener noreferrer">
+                Buka lagu di Apple Music
+                <svg class="icon" style="width: 12px; height: 12px;"><use href="#i-arrow-up-right"/></svg>
+              </a>
+            </div>
+            <p class="empty-inline" th:unless="${preview.found}" th:text="${preview.message}">Pratinjau tidak ditemukan.</p>
+          </section>
+        </section>
+
+        <aside class="panel reveal">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Dari koleksi</p>
+              <h2>Lagu tersimpan</h2>
+              <p>Pilih lagu untuk membuka player.</p>
+            </div>
+            <a class="section-link" th:href="@{/songs}">Semua <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          </div>
+
+          <p class="empty-inline" th:if="${#lists.isEmpty(songs)}">Koleksi lagu kosong. <a th:href="@{/songs/new}">Tambah lagu baru</a>.</p>
+          <div class="audio-song-list" th:unless="${#lists.isEmpty(songs)}">
+            <a th:each="song : ${songs}" th:href="@{/audio(title=${song.title},artist=${song.artist})}">
+              <span>
+                <strong th:text="${song.title}">Judul</strong>
+                <small th:text="${song.artist}">Artis</small>
+              </span>
+              <span class="play-icon"><svg class="icon"><use href="#i-play"/></svg></span>
+            </a>
+          </div>
+        </aside>
       </div>
-      <p class="empty-inline" th:unless="${preview.found}" th:text="${preview.message}">Pratinjau tidak ditemukan.</p>
-    </section>
-  </section>
-  <section class="panel audio-videos" th:if="${videos != null}">
-    <div class="row-between"><div><p class="eyebrow">VIDEO</p><h2>Pratinjau YouTube</h2><p class="muted">Putar video langsung di halaman ini.</p></div></div>
-    <p class="muted" th:if="${videos.message != null}" th:text="${videos.message}"></p>
-    <ul class="video-list" th:if="${!#lists.isEmpty(videos.videos)}">
-      <li th:each="video : ${videos.videos}">
-        <button class="video-preview youtube-play-button" type="button"
-            th:attr="data-video-id=${video.videoId},data-video-title=${video.title},aria-label=|Putar ${video.title} di halaman ini|">
-          <span class="video-thumbnail-wrap">
-            <img class="video-thumbnail"
-                th:src="|https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg|"
-                th:alt="|Pratinjau ${video.title}|" loading="lazy">
-            <span class="video-thumbnail-play" aria-hidden="true">▶</span>
-          </span>
-          <span class="video-preview-info">
-            <strong th:text="${video.title}">Judul video</strong>
-            <small class="muted" th:text="${video.channel}">Kanal</small>
-          </span>
-        </button>
-      </li>
-    </ul>
-  </section>
-  <section class="content-section" th:if="${!#lists.isEmpty(songs)}">
-    <p class="eyebrow">DARI KOLEKSI</p><h2>Putar lagu tersimpan</h2>
-    <div class="audio-song-list"><a th:each="song : ${songs}" th:href="@{/audio(title=${song.title},artist=${song.artist})}"><span><strong th:text="${song.title}">Judul</strong><small th:text="${song.artist}">Artis</small></span><span class="play-icon">▶</span></a></div>
-  </section>
-</main>
+
+      <section class="panel reveal" th:if="${videos != null}" style="margin-top: 16px;">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Video</p>
+            <h2>Pratinjau YouTube</h2>
+            <p>Putar video langsung di halaman ini lewat mini-player.</p>
+          </div>
+          <span class="tag" th:text="${videos.videos.size()} + ' video'">0 video</span>
+        </div>
+        <p class="empty-inline" th:if="${videos.message != null}" th:text="${videos.message}">Pencarian video gagal dimuat.</p>
+        <ul class="video-list" th:if="${!#lists.isEmpty(videos.videos)}">
+          <li th:each="video : ${videos.videos}">
+            <button class="video-preview youtube-play-button" type="button"
+                th:attr="data-video-id=${video.videoId},data-video-title=${video.title},aria-label=|Putar ${video.title} di halaman ini|">
+              <span class="video-thumbnail-wrap">
+                <img class="video-thumbnail"
+                    th:src="|https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg|"
+                    th:alt="|Pratinjau ${video.title}|" loading="lazy">
+                <span class="video-thumbnail-play" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
+              </span>
+              <span class="video-preview-info">
+                <strong th:text="${video.title}">Judul video</strong>
+                <small class="muted" th:text="${video.channel}">Kanal</small>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

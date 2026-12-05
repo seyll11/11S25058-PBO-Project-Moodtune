@@ -1,39 +1,122 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head(${playlist.name})}"></head>
-<body>
-<div th:replace="~{layout :: header('playlists')}"></div>
-<main class="container">
-  <a class="back-link" th:href="@{/playlists}">← Semua playlist</a>
-  <section class="detail-hero" th:classappend="'cover-' + ${playlist.coverVariant}">
-    <div><p class="eyebrow" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</p><h1 th:text="${playlist.name}">Playlist</h1><p th:text="${playlist.description ?: 'Kurasi pribadi untuk menemani harimu.'}">Deskripsi</p><span class="tag light" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span></div>
-    <div class="hero-actions"><a class="button light-button" th:href="@{/playlists/{id}/edit(id=${playlist.id})}">Edit playlist</a></div>
-  </section>
-  <section class="content-section">
-    <div class="row-between section-heading"><div><p class="eyebrow">TRACKLIST</p><h2>Lagu dalam playlist</h2></div></div>
-    <div class="empty-inline" th:if="${#lists.isEmpty(playlist.tracks)}">Playlist ini belum memiliki lagu.</div>
-    <div class="table-card" th:unless="${#lists.isEmpty(playlist.tracks)}"><div class="table-scroll"><table>
-      <thead><tr><th>#</th><th>Judul</th><th>Genre</th><th>Tahun</th><th><span class="sr-only">Aksi</span></th></tr></thead>
-      <tbody><tr th:each="track, stat : ${playlist.tracks}">
-        <td class="muted" th:text="${stat.count}">1</td>
-        <td><strong th:text="${track.song.title}">Judul</strong><span class="muted block" th:text="${track.song.artist}">Artis</span></td>
-        <td th:text="${track.song.genre}">Genre</td><td th:text="${track.song.releaseYear}">2024</td>
-        <td class="actions">
-          <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/move/up(id=${playlist.id},songId=${track.song.id})}"><button class="icon-button" type="submit" aria-label="Pindah ke atas" th:disabled="${stat.first}">↑</button></form>
-          <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/move/down(id=${playlist.id},songId=${track.song.id})}"><button class="icon-button" type="submit" aria-label="Pindah ke bawah" th:disabled="${stat.last}">↓</button></form>
-          <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/remove(id=${playlist.id},songId=${track.song.id})}"><button class="button small danger" type="submit">Hapus</button></form>
-        </td>
-      </tr></tbody>
-    </table></div></div>
-  </section>
-  <section class="content-section add-track">
-    <div><p class="eyebrow">PERPUSTAKAAN</p><h2>Tambahkan lagu</h2><p class="muted">Lagu harus ditambahkan ke koleksi terlebih dahulu.</p></div>
-    <form class="inline-form" method="post" th:action="@{/playlists/{id}/tracks(id=${playlist.id})}" th:if="${!#lists.isEmpty(songs)}">
-      <select name="songId" required><option value="" disabled selected>Pilih lagu...</option><option th:each="song : ${songs}" th:value="${song.id}" th:text="${song.title + ' — ' + song.artist}"></option></select>
-      <button class="button primary" type="submit">Tambahkan</button>
-    </form>
-    <p class="muted" th:if="${#lists.isEmpty(songs)}">Koleksi lagu kosong. <a th:href="@{/songs/new}">Tambah lagu baru</a></p>
-  </section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('playlists')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar(${playlist.name})}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <a class="back-link" th:href="@{/playlists}">
+        <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Semua playlist
+      </a>
+
+      <section class="detail-hero">
+        <img class="detail-cover" th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="">
+        <div>
+          <p class="eyebrow" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</p>
+          <h1 th:text="${playlist.name}">Playlist</h1>
+          <p th:text="${playlist.description ?: 'Kurasi pribadi untuk menemani harimu.'}">Deskripsi</p>
+          <div class="detail-meta">
+            <span class="tag light" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span>
+            <span class="tag light" th:text="${'Diperbarui ' + #temporals.format(playlist.updatedAt, 'dd MMM yyyy')}">Diperbarui</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="button light" th:if="${!#lists.isEmpty(playlist.tracks)}"
+             th:href="@{/audio(title=${playlist.tracks[0].song.title},artist=${playlist.tracks[0].song.artist})}">
+            <svg class="icon"><use href="#i-play"/></svg>
+            Putar pertama
+          </a>
+          <a class="button secondary" th:href="@{/playlists/{id}/edit(id=${playlist.id})}">
+            <svg class="icon"><use href="#i-edit"/></svg>
+            Edit playlist
+          </a>
+        </div>
+      </section>
+
+      <section class="content-section reveal">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Tracklist</p>
+            <h2>Lagu dalam playlist</h2>
+            <p>Atur urutan agar alurnya terasa pas dari awal sampai akhir.</p>
+          </div>
+          <span class="tag" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(playlist.tracks)}">
+          <span class="empty-icon"><svg class="icon"><use href="#i-music"/></svg></span>
+          <h2>Playlist ini masih kosong</h2>
+          <p>Tambahkan lagu dari koleksimu lewat panel di bawah.</p>
+        </div>
+
+        <div class="track-list" th:unless="${#lists.isEmpty(playlist.tracks)}">
+          <div class="track-row" th:each="track, stat : ${playlist.tracks}">
+            <span class="track-row__num" th:text="${stat.count}">1</span>
+            <span class="song-cover"><svg class="icon"><use href="#i-music"/></svg></span>
+            <div class="track-row__title">
+              <strong th:text="${track.song.title}">Judul</strong>
+              <span th:text="${track.song.artist}">Artis</span>
+            </div>
+            <span class="track-row__meta" th:text="${track.song.genre}">Genre</span>
+            <span class="track-row__meta" th:text="${track.song.releaseYear}">2024</span>
+            <div class="track-row__actions">
+              <a class="icon-button" th:href="@{/audio(title=${track.song.title},artist=${track.song.artist})}" title="Dengarkan lagu" aria-label="Dengarkan lagu">
+                <svg class="icon"><use href="#i-play"/></svg>
+              </a>
+              <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/move/up(id=${playlist.id},songId=${track.song.id})}">
+                <button class="icon-button" type="submit" aria-label="Pindah ke atas" title="Pindah ke atas" th:disabled="${stat.first}">
+                  <svg class="icon" style="transform: rotate(-90deg);"><use href="#i-arrow-right"/></svg>
+                </button>
+              </form>
+              <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/move/down(id=${playlist.id},songId=${track.song.id})}">
+                <button class="icon-button" type="submit" aria-label="Pindah ke bawah" title="Pindah ke bawah" th:disabled="${stat.last}">
+                  <svg class="icon" style="transform: rotate(90deg);"><use href="#i-arrow-right"/></svg>
+                </button>
+              </form>
+              <form method="post" th:action="@{/playlists/{id}/tracks/{songId}/remove(id=${playlist.id},songId=${track.song.id})}" onsubmit="return confirm('Hapus lagu ini dari playlist?')">
+                <button class="icon-button" type="submit" aria-label="Hapus dari playlist" title="Hapus dari playlist">
+                  <svg class="icon"><use href="#i-close"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="add-track">
+          <div>
+            <p class="eyebrow">Perpustakaan</p>
+            <h2>Tambahkan lagu</h2>
+            <p class="muted">Lagu harus sudah ada di koleksi sebelum dimasukkan ke playlist.</p>
+          </div>
+          <form class="inline-form" method="post" th:action="@{/playlists/{id}/tracks(id=${playlist.id})}" th:if="${!#lists.isEmpty(songs)}">
+            <select name="songId" required aria-label="Pilih lagu">
+              <option value="" disabled selected>Pilih lagu...</option>
+              <option th:each="song : ${songs}" th:value="${song.id}" th:text="${song.title + ' — ' + song.artist}"></option>
+            </select>
+            <button class="button primary" type="submit">
+              <svg class="icon"><use href="#i-plus"/></svg>
+              Tambahkan
+            </button>
+          </form>
+          <p class="muted" th:if="${#lists.isEmpty(songs)}">Koleksi lagu kosong. <a th:href="@{/songs/new}">Tambah lagu baru</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

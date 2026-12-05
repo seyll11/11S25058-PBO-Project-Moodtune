@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Terjadi Kesalahan')}"></head>
+<body class="auth-body">
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+</svg>
+
+<main class="auth-shell" style="grid-template-columns: 1fr; max-width: 760px; min-height: 0;">
+  <section class="auth-panel" style="text-align: center; align-items: center;">
+    <a class="sidebar-brand" th:href="@{/}" style="padding: 0; margin-bottom: 26px;">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-wave"></span></span>
+      <span class="brand-copy">MoodTune<small>music, in your mood</small></span>
+    </a>
+    <p class="http-error__code" th:text="${status != null ? status : 500}">500</p>
+    <h1>Ada nada yang fals</h1>
+    <p class="subheading" style="max-width: 460px;">Terjadi kesalahan saat memproses permintaanmu. Coba muat ulang halaman atau kembali ke beranda.</p>
+    <p class="muted" th:if="${message != null}" th:text="${message}" style="max-width: 520px; font-size: 12px;">Detail kesalahan.</p>
+    <div class="page-actions" style="justify-content: center; margin-top: 22px;">
+      <a class="button primary" th:href="@{/}">
+        <svg class="icon"><use href="#i-home"/></svg>
+        Kembali ke beranda
+      </a>
+      <button class="button secondary" type="button" onclick="window.location.reload()">
+        <svg class="icon"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Muat ulang
+      </button>
+    </div>
+    <p class="auth-footnote">MoodTune · music, in your mood</p>
+  </section>
+</main>
+
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

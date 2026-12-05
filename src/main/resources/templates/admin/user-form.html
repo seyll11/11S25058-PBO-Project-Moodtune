@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${user != null ? 'Admin · Edit Pengguna' : 'Admin · Tambah Pengguna'})}"></head>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('admin')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar(${user != null ? 'Edit pengguna' : 'Tambah pengguna'})}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page page--narrow">
+      <a class="back-link" th:href="@{/admin/users}">
+        <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
+        Kembali ke pengguna
+      </a>
+
+      <section class="form-card reveal">
+        <p class="eyebrow">Manajemen akun</p>
+        <h1 th:text="${user != null ? 'Edit pengguna' : 'Tambah pengguna'}">Tambah pengguna</h1>
+        <p class="subheading" th:text="${user != null ? 'Perbarui identitas, role, status, atau password akun ini.' : 'Buat akun baru dengan role dan password yang aman.'}">Buat akun baru.</p>
+
+        <div class="answer-card" th:if="${user != null}" style="margin-bottom: 18px;">
+          <div class="row-between">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="avatar" th:classappend="${' avatar--' + user.avatarVariant}" th:text="${user.initials}">M</span>
+              <div class="song-row__title">
+                <strong th:text="${user.displayName ?: user.username}">Nama pengguna</strong>
+                <span th:text="${'@' + user.username}">@username</span>
+              </div>
+            </div>
+            <div class="decade-list">
+              <span class="badge" th:classappend="${user.admin} ? ' badge--admin' : ' badge--user'" th:text="${user.role.label}">Listener</span>
+              <span class="badge" th:classappend="${user.active} ? ' badge--success' : ' badge--danger'" th:text="${user.active ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+            </div>
+          </div>
+          <p class="muted" style="margin: 10px 0 0; font-size: 11px;">
+            Bergabung <span th:text="${#temporals.format(user.createdAt, 'dd MMMM yyyy')}">01 Januari 2026</span>
+            · Login terakhir <span th:text="${user.lastLoginAt != null ? #temporals.format(user.lastLoginAt, 'dd MMM yyyy · HH:mm') : 'belum pernah'}">belum pernah</span>
+          </p>
+        </div>
+
+        <form method="post" th:object="${form}" th:action="${user != null ? '/admin/users/' + user.id : '/admin/users'}">
+          <div class="answer-card error-card auth-alert" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Periksa kembali data pengguna.</p>
+          </div>
+
+          <div class="form-grid" th:if="${user == null}">
+            <label>Username
+              <input type="text" th:field="*{username}" maxlength="40" placeholder="huruf, angka, titik, garis bawah" required>
+            </label>
+            <label>Nama tampilan
+              <input type="text" th:field="*{displayName}" maxlength="80" placeholder="Nama yang ditampilkan" required>
+            </label>
+          </div>
+          <p class="field-error" th:if="${user == null}" th:errors="*{username}"></p>
+          <p class="field-error" th:errors="*{displayName}"></p>
+
+          <label th:if="${user == null}">Email <span class="muted">(opsional)</span>
+            <input type="email" th:field="*{email}" maxlength="160" placeholder="nama@email.com">
+          </label>
+          <label th:if="${user != null}">Email <span class="muted">(opsional)</span>
+            <input type="email" th:field="*{email}" maxlength="160" placeholder="nama@email.com">
+          </label>
+          <p class="field-error" th:errors="*{email}"></p>
+
+          <div class="field-row">
+            <label>Role
+              <select th:field="*{role}">
+                <option th:each="roleOption : ${roles}" th:value="${roleOption}" th:text="${roleOption.label}">Listener</option>
+              </select>
+            </label>
+            <label th:if="${user != null}" style="display: flex; align-items: center; gap: 9px; margin-top: 28px;">
+              <input type="checkbox" th:field="*{active}" style="width: auto; margin: 0;">
+              <span>Akun aktif</span>
+            </label>
+          </div>
+          <p class="field-hint" th:if="${user != null}">Nonaktifkan akun untuk mencegah login tanpa menghapus datanya.</p>
+
+          <div class="form-grid" th:if="${user == null}">
+            <label>Password
+              <input type="password" th:field="*{password}" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
+            </label>
+            <label>Konfirmasi password
+              <input type="password" th:field="*{confirmPassword}" minlength="8" maxlength="72" placeholder="Ulangi password" required>
+            </label>
+          </div>
+          <p class="field-error" th:if="${user == null}" th:errors="*{password}"></p>
+          <p class="field-error" th:if="${user == null}" th:errors="*{confirmPassword}"></p>
+
+          <div class="form-grid" th:if="${user != null}">
+            <label>Password baru <span class="muted">(opsional)</span>
+              <input type="password" th:field="*{newPassword}" minlength="8" maxlength="72" placeholder="Biarkan kosong jika tidak diubah">
+            </label>
+            <label>Konfirmasi password baru
+              <input type="password" th:field="*{confirmPassword}" minlength="8" maxlength="72" placeholder="Ulangi password baru">
+            </label>
+          </div>
+          <p class="field-error" th:if="${user != null}" th:errors="*{newPassword}"></p>
+          <p class="field-error" th:if="${user != null}" th:errors="*{confirmPassword}"></p>
+
+          <div class="form-actions">
+            <a class="button secondary" th:href="@{/admin/users}">Batal</a>
+            <button class="button primary" type="submit">
+              <svg class="icon"><use href="#i-check"/></svg>
+              <span th:text="${user != null ? 'Simpan perubahan' : 'Buat pengguna'}">Simpan</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Admin control room · Spring Boot</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

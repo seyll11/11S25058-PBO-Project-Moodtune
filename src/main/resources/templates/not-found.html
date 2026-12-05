@@ -1,10 +1,33 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout :: head('Tidak Ditemukan')}"></head>
-<body>
-<div th:replace="~{layout :: header('')}"></div>
-<main class="container narrow">
-  <section class="empty-state"><div class="empty-icon">?</div><h1>Konten tidak ditemukan</h1><p th:text="${message}">Data yang dicari tidak tersedia.</p><a class="button primary" th:href="@{/songs}">Kembali ke koleksi</a></section>
-</main>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Tidak ditemukan')}"></div>
+
+    <main class="page">
+      <section class="http-error">
+        <p class="http-error__code">404</p>
+        <h1>Konten tidak ditemukan</h1>
+        <p th:text="${message ?: 'Data yang kamu cari mungkin sudah dihapus atau tautannya berubah.'}">Data yang dicari tidak tersedia.</p>
+        <div class="page-actions" style="justify-content: center;">
+          <a class="button primary" th:href="@{/}">Kembali ke beranda</a>
+          <a class="button secondary" th:href="@{/songs}">Buka koleksi</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>Dibuat dengan Java, Spring Boot &amp; Thymeleaf.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
 </body>
 </html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#15112f"/><stop offset=".55" stop-color="#32215f"/><stop offset="1" stop-color="#6d4bb5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".24" r=".55">
+      <stop offset="0" stop-color="#c4b5fd" stop-opacity=".8"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#glow)"/>
+  <g fill="none" stroke="#ddd6fe" stroke-opacity=".45" stroke-width="2">
+    <circle cx="620" cy="130" r="86"/><circle cx="620" cy="130" r="130"/><circle cx="620" cy="130" r="178"/>
+  </g>
+  <g opacity=".9">
+    <rect x="118" y="290" width="16" height="78" rx="8" fill="#fff"/>
+    <rect x="156" y="250" width="16" height="118" rx="8" fill="#e9d5ff"/>
+    <rect x="194" y="302" width="16" height="66" rx="8" fill="#fff" opacity=".8"/>
+    <rect x="232" y="230" width="16" height="138" rx="8" fill="#c4b5fd"/>
+    <rect x="270" y="276" width="16" height="92" rx="8" fill="#fff" opacity=".75"/>
+  </g>
+  <text x="116" y="196" fill="#fff" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5">MOODTUNE</text>
+  <text x="116" y="224" fill="#ddd6fe" font-family="Arial, sans-serif" font-size="12" letter-spacing="4">FOCUS SESSIONS</text>
+</svg>
