@@ -16,3 +16,11 @@ index.html
 firebase-applet-config.json
 metadata.json
 README.md
+.env*
+*.env
+src/App.tsx
+src/components
+src/context
+src/db
+src/lib
+src/assets
