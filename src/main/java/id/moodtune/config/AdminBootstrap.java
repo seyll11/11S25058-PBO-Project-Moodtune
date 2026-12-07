@@ -11,6 +11,11 @@ import org.springframework.stereotype.Component;
 /**
  * Membuat akun admin awal dari environment variable (bukan dari source code).
  * Password selalu di-hash sebelum disimpan oleh AccountService.
+ *
+ * <p>Dengan {@code moodtune.admin.sync-password=true} (default), password admin
+ * yang sudah ada juga diselaraskan dengan konfigurasi saat aplikasi dimulai.
+ * Ini memastikan akun penilaian {@code admin/admin123} selalu bisa dipakai,
+ * meskipun database sudah berisi admin dari versi sebelumnya.</p>
  */
 @Component
 public class AdminBootstrap implements CommandLineRunner {
@@ -19,13 +24,16 @@ public class AdminBootstrap implements CommandLineRunner {
     private final AccountService accounts;
     private final String username;
     private final String password;
+    private final boolean syncPassword;
 
     public AdminBootstrap(AccountService accounts,
                           @Value("${moodtune.admin.username:admin}") String username,
-                          @Value("${moodtune.admin.password:}") String password) {
+                          @Value("${moodtune.admin.password:}") String password,
+                          @Value("${moodtune.admin.sync-password:true}") boolean syncPassword) {
         this.accounts = accounts;
         this.username = username;
         this.password = password;
+        this.syncPassword = syncPassword;
     }
 
     @Override
@@ -41,7 +49,11 @@ public class AdminBootstrap implements CommandLineRunner {
                 throw new IllegalStateException("Username admin '" + normalized
                         + "' sudah dipakai akun non-admin. Ganti MOODTUNE_ADMIN_USERNAME.");
             }
-            LOGGER.info("Akun admin '{}' sudah tersedia.", normalized);
+            if (syncPassword && accounts.synchronizePassword(normalized, password)) {
+                LOGGER.info("Password admin '{}' diselaraskan dengan konfigurasi.", normalized);
+            } else {
+                LOGGER.info("Akun admin '{}' sudah tersedia.", normalized);
+            }
             return;
         }
         accounts.createByAdmin(normalized, password, "MoodTune Admin", null, UserRole.ADMIN);

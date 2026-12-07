@@ -141,6 +141,26 @@ public class AccountService {
         });
     }
 
+    /**
+     * Menyelaraskan password sebuah akun dengan nilai konfigurasi.
+     * Dipakai bootstrap admin supaya akun penilaian selalu bisa masuk.
+     *
+     * @return {@code true} jika password benar-benar diubah.
+     */
+    public boolean synchronizePassword(String username, String rawPassword) {
+        if (rawPassword == null || rawPassword.isBlank()) {
+            return false;
+        }
+        UserAccount account = findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Pengguna tidak ditemukan."));
+        if (passwordEncoder.matches(rawPassword, account.getPasswordHash())) {
+            return false;
+        }
+        account.changePassword(passwordEncoder.encode(rawPassword));
+        accounts.save(account);
+        return true;
+    }
+
     public long count() {
         return accounts.count();
     }

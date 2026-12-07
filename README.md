@@ -8,13 +8,34 @@ MoodTune adalah platform musik yang menyesuaikan koleksi, playlist, dan rekomend
 - Spring MVC, Thymeleaf, Spring Security
 - Spring Data JPA / Hibernate
 - Maven
-- H2 (default, langsung jalan) atau MySQL / PostgreSQL
+- H2 (default lokal) atau PostgreSQL / MySQL
 - HTML5, CSS3, JavaScript vanilla
 - Google Gemini (opsional) untuk AI Studio
+
+## Login dan akun
+
+Login hanya memakai **username** dan **password**. Akun yang bisa masuk adalah akun yang tersimpan di database:
+
+- **Admin bawaan:** `admin` / `admin123`
+- Pengguna lain harus mendaftar melalui halaman **Daftar** terlebih dahulu.
+
+Nilai admin bawaan dapat diganti lewat environment variable `MOODTUNE_ADMIN_USERNAME` dan `MOODTUNE_ADMIN_PASSWORD`. Password selalu di-hash dengan BCrypt; tidak ada password plaintext di source code.
+
+Dengan `MOODTUNE_ADMIN_SYNC_PASSWORD=true` (default), password admin yang sudah ada di database akan diselaraskan dengan nilai konfigurasi setiap aplikasi mulai. Ini memastikan akun `admin/admin123` selalu bisa dipakai untuk penilaian, meskipun database sudah berisi admin dari versi sebelumnya. Set nilainya ke `false` jika kamu ingin mengganti password admin lewat UI dan tidak ingin di-reset saat restart.
 
 ## Menjalankan secara lokal
 
 Prasyarat: **JDK 25+** dan **Maven 3.9+**.
+
+Cara tercepat (memakai H2 file dan admin bawaan `admin/admin123`):
+
+```bash
+mvn spring-boot:run
+```
+
+Buka `http://localhost:8090`.
+
+Jika ingin mengganti password admin sejak awal:
 
 PowerShell:
 
@@ -31,10 +52,6 @@ set MOODTUNE_ADMIN_USERNAME=admin
 set MOODTUNE_ADMIN_PASSWORD=ganti-dengan-password-kuat
 mvn spring-boot:run
 ```
-
-Buka `http://localhost:8090`.
-
-Akun admin awal dibuat otomatis saat aplikasi pertama kali berjalan. Password **tidak pernah ditulis di source code**; nilainya dibaca dari environment lalu di-hash dengan BCrypt. Jika `MOODTUNE_ADMIN_PASSWORD` kosong, aplikasi sengaja berhenti dengan pesan yang jelas.
 
 Pengguna lain dapat membuat akun sendiri melalui halaman **Daftar**. Setelah masuk, pengguna bisa mengubah profil, mengganti password, dan melihat riwayat pemutaran nyata dari mini-player.
 
@@ -65,9 +82,35 @@ Pengguna lain dapat membuat akun sendiri melalui halaman **Daftar**. Setelah mas
 - Manajemen pengguna: cari, tambah, edit, ubah role, aktif/nonaktif, reset password, dan hapus.
 - Manajemen musik dan playlist admin yang terhubung ke data yang sama dengan halaman pengguna.
 
-## Database
+## Database dan penyebab akun tidak bisa login setelah restart
 
-Default memakai H2 file di `./data/moodtune`, sehingga tidak perlu konfigurasi tambahan. Skema dibuat/diperbarui otomatis (`spring.jpa.hibernate.ddl-auto=update`).
+Default lokal memakai **H2 file** di `./data/moodtune`, sehingga tidak perlu konfigurasi tambahan. Skema dibuat/diperbarui otomatis (`spring.jpa.hibernate.ddl-auto=update`).
+
+Namun, H2 file **tidak cocok untuk deployment** seperti Render free tier karena penyimpanan container bersifat sementara. Saat aplikasi di-restart/redeploy, file H2 hilang, sehingga akun yang sudah didaftarkan ikut hilang. Admin dibuat ulang oleh bootstrap, tetapi akun pengguna biasa tidak. Itulah penyebab akun hasil registrasi tidak bisa login lagi setelah aplikasi ditutup dan dibuka kembali.
+
+Solusinya: gunakan **PostgreSQL** yang persisten. Set `DATABASE_URL` ke database PostgreSQL. Aplikasi otomatis mengubah format `postgresql://...` (format dashboard Render/Neon) menjadi URL JDBC, jadi kamu cukup menyalin connection string yang diberikan penyedia.
+
+### PostgreSQL (direkomendasikan)
+
+```properties
+DATABASE_URL=postgresql://user:password@host:5432/moodtune
+```
+
+atau langsung format JDBC:
+
+```properties
+DATABASE_URL=jdbc:postgresql://host:5432/moodtune
+DATABASE_USERNAME=user
+DATABASE_PASSWORD=password
+```
+
+Spring Boot juga mengenali `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, dan `SPRING_DATASOURCE_PASSWORD`.
+
+Catatan penting:
+
+1. Jika sebelumnya kamu memakai H2, akun-akun lama tidak otomatis pindah ke PostgreSQL. Daftarkan ulang akun pengguna setelah pindah database. Akun admin akan dibuat ulang otomatis.
+2. Pastikan aplikasi membaca database yang sama setiap kali start. Jangan menjalankan H2 dari folder kerja yang berbeda-beda karena H2 membuat file baru di folder `./data` sesuai lokasi aplikasi dijalankan.
+3. Untuk deployment Render: buat PostgreSQL instance, lalu isi `DATABASE_URL` di tab **Environment** service web dengan **Internal Database URL** (atau gunakan blueprint `render.yaml` di repository ini). Data pengguna akan bertahan setelah restart/redeploy.
 
 ### MySQL (opsional)
 
@@ -83,24 +126,18 @@ Buat database terlebih dahulu:
 CREATE DATABASE moodtune CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### PostgreSQL (opsional, mis. Render/Neon)
-
-```properties
-DATABASE_URL=jdbc:postgresql://host:5432/moodtune
-DATABASE_USERNAME=user
-DATABASE_PASSWORD=password
-```
-
-Spring Boot juga mengenali `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, dan `SPRING_DATASOURCE_PASSWORD`.
-
 ## Environment variable
 
 | Variabel | Wajib | Keterangan |
 |---|---|---|
-| `MOODTUNE_ADMIN_USERNAME` | Ya (default `admin`) | Username akun admin awal. |
-| `MOODTUNE_ADMIN_PASSWORD` | Ya | Password admin awal, di-hash BCrypt saat bootstrap. |
-| `DATABASE_URL` | Tidak | URL JDBC MySQL/PostgreSQL; default H2. |
-| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Tidak | Kredensial database eksternal. |
+| `MOODTUNE_ADMIN_USERNAME` | Tidak (default `admin`) | Username akun admin awal. |
+| `MOODTUNE_ADMIN_PASSWORD` | Tidak (default `admin123`) | Password admin, di-hash BCrypt saat bootstrap. Ganti untuk pemakaian nyata. |
+| `MOODTUNE_ADMIN_SYNC_PASSWORD` | Tidak (default `true`) | Selaraskan password admin yang sudah ada dengan nilai konfigurasi setiap start. |
+| `DATABASE_URL` | Tidak (default H2) | URL JDBC atau connection string `postgresql://` / `mysql://`. |
+| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Tidak | Kredensial database eksternal (opsional jika sudah ada di URL). |
+| `SPRING_DATASOURCE_URL/USERNAME/PASSWORD` | Tidak | Alternatif standar Spring Boot. |
+| `DB_POOL_SIZE` | Tidak (default `5`) | Ukuran maksimum connection pool Hikari. |
+| `THYMELEAF_CACHE` | Tidak (default `true`) | Set `false` saat development agar perubahan template langsung terlihat. |
 | `GEMINI_API_KEY` | Tidak | Mengaktifkan AI Studio. Tanpa key, aplikasi tetap berfungsi dan menampilkan panduan setup. |
 | `GEMINI_MODEL` | Tidak | Default `gemini-3.8-flash`; sesuaikan dengan model yang tersedia di AI Studio. |
 | `YOUTUBE_API_KEY` | Tidak | Pencarian video YouTube via Data API; tanpa key memakai pencarian publik. |
@@ -124,13 +161,13 @@ Test integrasi mencakup registrasi, login berbasis database, pembatasan akses ad
 docker build -t moodtune .
 docker run --rm -p 8090:8090 \
   -e MOODTUNE_ADMIN_USERNAME=admin \
-  -e MOODTUNE_ADMIN_PASSWORD=ganti-password \
+  -e MOODTUNE_ADMIN_PASSWORD=admin123 \
+  -e DATABASE_URL=postgresql://user:password@host:5432/moodtune \
   -e GEMINI_API_KEY=opsional \
-  -v moodtune-data:/app/data \
   moodtune
 ```
 
-`Dockerfile` menggunakan multi-stage build Maven + JRE dan membatasi memori agar nyaman di paket kecil. `render.yaml` menyediakan contoh deployment Render; isi `MOODTUNE_ADMIN_PASSWORD` dan kredensial database melalui dashboard Render, bukan di repository.
+`Dockerfile` menggunakan multi-stage build Maven + JRE dan membatasi memori agar nyaman di paket kecil. `render.yaml` menyediakan contoh deployment Render dengan PostgreSQL yang terhubung otomatis.
 
 ## Struktur arsitektur
 
@@ -160,4 +197,5 @@ Pemisahan mengikuti MVC + service layer + repository/port-adapter. Model domain 
 
 - File React/Express di root (`server.ts`, `index.html`, `package.json`, dll.) adalah versi lama dan **tidak** dipakai oleh build Maven. Aplikasi yang dijalankan adalah proyek Spring Boot di `src/` dan `pom.xml`.
 - Data H2 berada di `data/` dan diabaikan Git. Hapus folder tersebut untuk memulai database bersih.
+- Password admin bawaan `admin123` disediakan untuk memudahkan penilaian. Untuk pemakaian nyata, ganti lewat `MOODTUNE_ADMIN_PASSWORD`.
 - AI Studio membutuhkan koneksi internet dan `GEMINI_API_KEY`. Fitur inti tidak bergantung pada AI.
