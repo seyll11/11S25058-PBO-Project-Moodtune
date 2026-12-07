@@ -1,25 +1,25 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Koleksi Lagu')}"></head>
+<head th:replace="~{layout :: head('Favorites')}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('songs')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar('Koleksi lagu')}"></div>
+    <div th:replace="~{layout :: topbar('Favorites')}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
     <main class="page">
       <section class="page-heading">
         <div>
-          <p class="eyebrow">Perpustakaan musik</p>
-          <h1>Koleksi lagu</h1>
-          <p class="subheading">Semua lagu yang menemani suasana hatimu, tersimpan rapi di satu tempat.</p>
+          <p class="eyebrow">Saved songs</p>
+          <h1>Favorites.</h1>
+          <p class="subheading">Lagu yang kamu simpan untuk menemani suasana hati, rapi di satu tempat.</p>
         </div>
         <div class="page-actions">
-          <a class="button secondary" th:href="@{/audio}">
-            <svg class="icon"><use href="#i-headphones"/></svg>
-            Dengarkan
+          <a class="button secondary" th:href="@{/discover}">
+            <svg class="icon"><use href="#i-disc"/></svg>
+            Discover
           </a>
           <a class="button primary" th:href="@{/songs/new}">
             <svg class="icon"><use href="#i-plus"/></svg>

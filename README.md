@@ -1,6 +1,6 @@
 # MoodTune
 
-MoodTune adalah platform musik yang menyesuaikan koleksi, playlist, dan rekomendasi dengan suasana hati. Versi ini adalah aplikasi Java **Spring Boot + Spring MVC + Thymeleaf + Spring Data JPA** dengan antarmuka gelap premium yang responsif, akun pengguna nyata, dan dashboard administrator.
+MoodTune adalah platform musik yang menyesuaikan koleksi, playlist, dan rekomendasi dengan suasana hati. Versi ini adalah aplikasi Java **Spring Boot + Spring MVC + Thymeleaf + Spring Data JPA** dengan antarmuka editorial modern bertema hangat yang responsif, akun pengguna nyata, dan dashboard administrator.
 
 ## Teknologi
 
@@ -58,16 +58,18 @@ Pengguna lain dapat membuat akun sendiri melalui halaman **Daftar**. Setelah mas
 ## Fitur
 
 ### Pengalaman pengguna
-- Beranda premium dengan sidebar kaca, topbar lengket, hero, rekomendasi mood, playlist populer, Recently Played nyata, dan statistik koleksi.
+- Beranda editorial dengan sidebar, topbar, hero album, pemilih mood, Recently Played nyata, rekomendasi, dan playlist populer.
+- Halaman Discover untuk rilisan baru, artis yang sering diputar, playlist populer, dan rekomendasi sesi berikutnya.
+- Halaman Recently Played yang merangkum riwayat pemutaran nyata pengguna.
 - Enam kategori mood: **Happy, Sad, Relax, Focus, Energetic, Romantic**.
 - Koleksi lagu dengan pencarian, filter genre, catatan mood, serta CRUD lengkap.
-- Playlist dengan cover, deskripsi, mood, urutan lagu, dan aksi tambah/hapus/pindah lagu.
+- Playlist dengan cover, deskripsi, mood, urutan lagu, tombol Play dan Shuffle, serta aksi tambah/hapus/pindah lagu.
 - Jurnal mood dengan level energi, catatan, tanggal, dan tautan lagu.
 - Insights otomatis: genre, mood, artis teratas, dekade, dan ringkasan koleksi.
 - AI Studio untuk rekomendasi lagu, rancangan playlist, tema lagu, dan soundscape ambient.
-- Pemutar mini dengan progres, seek, volume, mute, maju/mundur 10 detik, mode audio dan video YouTube, serta pemulihan sesi.
+- Pemutar mini dengan progres, seek, volume, mute, maju/mundur 10 detik, ulangi lagu, mode audio dan video YouTube, serta pemulihan sesi.
 - Halaman Dengarkan dengan pratinjau iTunes dan fallback video YouTube.
-- Tema gelap, gradien ungu/biru/pink, animasi halus, micro-interaction, dan layout desktop/tablet/mobile.
+- Palet hangat `#F8F7F3` dengan aksen coral dan ungu, tipografi Inter/Manrope, animasi halus, micro-interaction, serta layout desktop/tablet/mobile.
 
 ### Akun dan keamanan
 - Registrasi, login, logout, profil, dan ganti password.
@@ -186,7 +188,7 @@ src/main/java/id/moodtune/
   web/form/              form + validasi
 src/main/resources/
   templates/             Thymeleaf (layout, halaman pengguna, admin/)
-  static/css/style.css   design system gelap dan responsive
+  static/css/style.css   design system editorial hangat dan responsive
   static/js/             app.js, mini-player.js, ai-loading.js, soundscape.js
   static/images/         favicon dan cover SVG lokal
 ```

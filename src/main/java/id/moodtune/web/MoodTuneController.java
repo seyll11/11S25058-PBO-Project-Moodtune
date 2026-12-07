@@ -32,6 +32,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @SessionAttributes("generatedDraft")
@@ -85,6 +87,44 @@ public class MoodTuneController {
         model.addAttribute("moods", Mood.values());
         model.addAttribute("activeTab", "home");
         return "home";
+    }
+
+    @GetMapping("/discover")
+    public String discover(Model model, Authentication authentication) {
+        List<Song> songs = music.songs();
+        List<Playlist> playlists = music.playlists();
+        List<Song> newReleases = songs.stream()
+                .sorted(Comparator.comparing(Song::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(8)
+                .toList();
+        List<String> trendingArtists = songs.stream()
+                .map(Song::getArtist)
+                .filter(artist -> artist != null && !artist.isBlank())
+                .collect(Collectors.groupingBy(artist -> artist, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .limit(8)
+                .toList();
+        List<Playlist> popular = playlists.stream()
+                .sorted(Comparator.comparingInt((Playlist playlist) -> playlist.getTracks().size()).reversed()
+                        .thenComparing(Playlist::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .limit(4)
+                .toList();
+        List<PlayEvent> recent = authentication == null || !authentication.isAuthenticated()
+                ? List.of() : history.recent(authentication.getName(), 5);
+
+        model.addAttribute("songs", songs);
+        model.addAttribute("playlists", playlists);
+        model.addAttribute("newReleases", newReleases);
+        model.addAttribute("featuredSong", newReleases.isEmpty() ? null : newReleases.get(0));
+        model.addAttribute("trendingArtists", trendingArtists);
+        model.addAttribute("popularPlaylists", popular);
+        model.addAttribute("recommendedSongs", recommendations.recommend(null, songs, 6));
+        model.addAttribute("recentPlays", recent);
+        model.addAttribute("activeTab", "discover");
+        return "discover";
     }
 
     @GetMapping("/songs")
@@ -194,6 +234,20 @@ public class MoodTuneController {
         model.addAttribute("songs", music.songs());
         model.addAttribute("activeTab", "playlists");
         return "playlist-detail";
+    }
+
+    @GetMapping("/playlists/{id}/shuffle")
+    public String shufflePlaylist(@PathVariable long id, RedirectAttributes redirect) {
+        Playlist playlist = music.playlist(id);
+        if (playlist.getTracks().isEmpty()) {
+            redirect.addFlashAttribute("error", "Playlist ini belum punya lagu untuk diputar.");
+            return "redirect:/playlists/" + id;
+        }
+        int index = (int) (Math.random() * playlist.getTracks().size());
+        Song song = playlist.getTracks().get(index).getSong();
+        redirect.addAttribute("title", song.getTitle());
+        redirect.addAttribute("artist", song.getArtist());
+        return "redirect:/audio";
     }
 
     @GetMapping("/playlists/{id}/edit")
@@ -318,6 +372,16 @@ public class MoodTuneController {
         model.addAttribute("insights", music.insights());
         model.addAttribute("activeTab", "insights");
         return "insights";
+    }
+
+    @GetMapping("/recent")
+    public String recentlyPlayed(Model model, Authentication authentication) {
+        String username = authentication == null ? "" : authentication.getName();
+        List<PlayEvent> plays = username.isBlank() ? List.of() : history.recent(username, 40);
+        model.addAttribute("plays", plays);
+        model.addAttribute("playCount", username.isBlank() ? 0 : history.countForUser(username));
+        model.addAttribute("activeTab", "recent");
+        return "recent";
     }
 
     @GetMapping("/ai")

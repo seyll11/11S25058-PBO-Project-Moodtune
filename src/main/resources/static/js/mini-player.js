@@ -18,6 +18,7 @@
   const mute = document.getElementById("mini-player-mute");
   const back = document.getElementById("mini-player-back");
   const forward = document.getElementById("mini-player-forward");
+  const repeatButton = document.getElementById("mini-player-repeat");
 
   if (!player || !title || !artist || !status || !closeButton || !audioWrap || !audio
       || !videoWrap || !video || !toggle || !seek || !current || !duration || !volume) {
@@ -26,7 +27,16 @@
 
   const storageKey = "moodtune.mini-player";
   const volumeKey = "moodtune.mini-player.volume";
+  const repeatKey = "moodtune.mini-player.repeat";
   const validVideoId = (id) => /^[A-Za-z0-9_-]{11}$/.test(id || "");
+  let repeat = false;
+  try {
+    repeat = sessionStorage.getItem(repeatKey) === "1";
+  } catch (error) {
+    /* Storage can be unavailable in private mode. */
+  }
+  const videoUrl = (id, autoplay) =>
+    `https://www.youtube-nocookie.com/embed/${id}?autoplay=${autoplay}&rel=0${repeat ? `&loop=1&playlist=${id}` : ""}`;
   const formatTime = (seconds) => {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const minutes = Math.floor(seconds / 60);
@@ -61,6 +71,14 @@
     if (playIcon) playIcon.hidden = playing;
     if (pauseIcon) pauseIcon.hidden = !playing;
     toggle.setAttribute("aria-label", playing ? "Jeda lagu" : "Putar lagu");
+  };
+
+  const updateRepeat = () => {
+    audio.loop = repeat && mode === "audio";
+    if (!repeatButton) return;
+    repeatButton.classList.toggle("is-active", repeat);
+    repeatButton.setAttribute("aria-pressed", String(repeat));
+    repeatButton.setAttribute("aria-label", repeat ? "Matikan ulangi lagu" : "Ulangi lagu");
   };
 
   const setTrack = (trackTitle, trackArtist) => {
@@ -116,6 +134,7 @@
     player.classList.remove("is-video");
     document.documentElement.classList.remove("has-mini-video");
     setTrack(trackTitle, trackArtist);
+    updateRepeat();
     if (audio.src !== url) {
       audio.src = url;
       audio.load();
@@ -137,7 +156,8 @@
     player.classList.add("is-video");
     document.documentElement.classList.add("has-mini-player", "has-mini-video");
     setTrack(trackTitle || "Video YouTube", "YouTube");
-    video.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    updateRepeat();
+    video.src = videoUrl(id, 1);
     save({ kind: "video", url: "", id, title: trackTitle || "Video YouTube", artist: "YouTube", time: 0 });
     recordPlay(trackTitle || "Video YouTube", "YouTube", "video");
   };
@@ -175,6 +195,21 @@
       audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
     }
   });
+
+  if (repeatButton) {
+    repeatButton.addEventListener("click", () => {
+      repeat = !repeat;
+      try {
+        sessionStorage.setItem(repeatKey, repeat ? "1" : "0");
+      } catch (error) {
+        /* Storage can be unavailable in private mode. */
+      }
+      updateRepeat();
+      if (mode === "video" && validVideoId(state.id)) {
+        video.src = videoUrl(state.id, 1);
+      }
+    });
+  }
 
   seek.addEventListener("input", () => {
     if (mode === "audio" && audio.src && Number.isFinite(audio.duration)) {
@@ -261,11 +296,12 @@
       volume.value = String(audio.volume);
       setTrack(saved.title, saved.artist);
       status.textContent = "Posisi terakhir disimpan; tekan putar untuk melanjutkan.";
+      updateRepeat();
       updateMuteIcon();
     } else if (saved && saved.kind === "video" && validVideoId(saved.id)) {
       mode = "video";
       state = saved;
-      video.src = `https://www.youtube-nocookie.com/embed/${saved.id}?autoplay=0&rel=0`;
+      video.src = videoUrl(saved.id, 0);
       audioWrap.hidden = true;
       videoWrap.hidden = false;
       player.classList.add("is-video");
@@ -278,4 +314,5 @@
 
   updatePlayIcons();
   updateMuteIcon();
+  updateRepeat();
 })();

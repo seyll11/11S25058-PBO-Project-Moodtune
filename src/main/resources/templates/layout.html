@@ -3,14 +3,15 @@
 <head th:fragment="head(title)">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07070e">
+  <meta name="theme-color" content="#F8F7F3">
+  <meta name="description" content="MoodTune menyesuaikan musik, playlist, dan rekomendasi dengan suasana hatimu.">
   <meta name="_csrf" th:content="${_csrf != null} ? ${_csrf.token} : ''">
   <meta name="_csrf_header" th:content="${_csrf != null} ? ${_csrf.headerName} : 'X-CSRF-TOKEN'">
   <title th:text="${title} + ' · MoodTune'">MoodTune</title>
   <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -53,6 +54,7 @@
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
     <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M18 5v14L8 12z" fill="currentColor" stroke="none"/><path d="M5 5v14"/></symbol>
     <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M6 5v14l10-7z" fill="currentColor" stroke="none"/><path d="M19 5v14"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a5 5 0 0 0-5 5v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a5 5 0 0 0 5-5v-1"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
@@ -65,34 +67,46 @@
     </span>
     <span class="brand-copy">MoodTune<small>music, in your mood</small></span>
   </a>
+  <button class="sidebar-close icon-button" type="button" data-sidebar-toggle aria-label="Tutup menu navigasi">
+    <svg class="icon"><use href="#i-close"/></svg>
+  </button>
 
   <nav class="sidebar-nav">
-    <p class="nav-label">Utama</p>
+    <p class="nav-label">Menu</p>
     <a th:href="@{/}" th:classappend="${activeTab == 'home'} ? ' is-active'">
-      <svg class="icon"><use href="#i-home"/></svg><span>Beranda</span>
+      <svg class="icon"><use href="#i-home"/></svg><span>Home</span>
     </a>
-    <a th:href="@{/songs}" th:classappend="${activeTab == 'songs'} ? ' is-active'">
-      <svg class="icon"><use href="#i-music"/></svg><span>Koleksi lagu</span>
+    <a th:href="@{/discover}" th:classappend="${activeTab == 'discover'} ? ' is-active'">
+      <svg class="icon"><use href="#i-disc"/></svg><span>Discover</span>
+    </a>
+    <a th:href="@{/ai}" th:classappend="${activeTab == 'ai'} ? ' is-active'">
+      <svg class="icon"><use href="#i-sparkles"/></svg><span>Explore Mood</span><span class="nav-pill">Mood</span>
     </a>
     <a th:href="@{/playlists}" th:classappend="${activeTab == 'playlists'} ? ' is-active'">
-      <svg class="icon"><use href="#i-playlist"/></svg><span>Playlist</span>
+      <svg class="icon"><use href="#i-playlist"/></svg><span>My Playlist</span>
     </a>
+    <a th:href="@{/songs}" th:classappend="${activeTab == 'songs'} ? ' is-active'">
+      <svg class="icon"><use href="#i-heart"/></svg><span>Favorites</span>
+    </a>
+    <a th:href="@{/recent}" th:classappend="${activeTab == 'recent'} ? ' is-active'">
+      <svg class="icon"><use href="#i-clock"/></svg><span>Recently Played</span>
+    </a>
+    <a th:href="@{/profile}" th:classappend="${activeTab == 'profile'} ? ' is-active'">
+      <svg class="icon"><use href="#i-settings"/></svg><span>Settings</span>
+    </a>
+
+    <p class="nav-label">More</p>
     <a th:href="@{/journal}" th:classappend="${activeTab == 'journal'} ? ' is-active'">
-      <svg class="icon"><use href="#i-journal"/></svg><span>Jurnal mood</span>
+      <svg class="icon"><use href="#i-journal"/></svg><span>Mood journal</span>
     </a>
     <a th:href="@{/insights}" th:classappend="${activeTab == 'insights'} ? ' is-active'">
       <svg class="icon"><use href="#i-chart"/></svg><span>Insights</span>
     </a>
-
-    <p class="nav-label">Jelajahi</p>
-    <a th:href="@{/ai}" th:classappend="${activeTab == 'ai'} ? ' is-active'">
-      <svg class="icon"><use href="#i-sparkles"/></svg><span>AI Studio</span><span class="nav-pill">AI</span>
-    </a>
     <a th:href="@{/audio}" th:classappend="${activeTab == 'audio'} ? ' is-active'">
-      <svg class="icon"><use href="#i-headphones"/></svg><span>Dengarkan</span>
+      <svg class="icon"><use href="#i-headphones"/></svg><span>Listen</span>
     </a>
     <a th:href="@{/theme}" th:classappend="${activeTab == 'theme'} ? ' is-active'">
-      <svg class="icon"><use href="#i-disc"/></svg><span>Tema lagu</span>
+      <svg class="icon"><use href="#i-music"/></svg><span>Song themes</span>
     </a>
 
     <th:block th:if="${isAdmin}">
@@ -127,11 +141,14 @@
       <span class="avatar avatar--violet">M</span>
       <span class="sidebar-user-copy"><strong>Musik menantimu</strong><small>Masuk untuk menyimpan koleksi</small></span>
     </div>
-    <form method="post" th:action="@{/logout}" class="sidebar-logout">
+    <form method="post" th:action="@{/logout}" class="sidebar-logout" th:if="${currentUser != null}">
       <button type="submit" class="sidebar-logout-button">
         <svg class="icon"><use href="#i-logout"/></svg><span>Keluar</span>
       </button>
     </form>
+    <a class="sidebar-logout-button" th:if="${currentUser == null}" th:href="@{/login}">
+      <svg class="icon"><use href="#i-logout"/></svg><span>Masuk ke MoodTune</span>
+    </a>
   </div>
 </aside>
 
@@ -215,6 +232,9 @@
       </button>
       <button class="mini-player-skip" id="mini-player-forward" type="button" aria-label="Maju 10 detik">
         <svg class="icon"><use href="#i-skip-forward"/></svg>
+      </button>
+      <button class="mini-player-skip mini-player-mode" id="mini-player-repeat" type="button" aria-label="Ulangi lagu" aria-pressed="false" title="Ulangi lagu">
+        <svg class="icon"><use href="#i-repeat"/></svg>
       </button>
       <div class="mini-player-timeline">
         <span id="mini-player-current">0:00</span>

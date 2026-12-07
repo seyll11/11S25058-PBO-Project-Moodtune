@@ -1,31 +1,37 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Beranda')}"></head>
+<head th:replace="~{layout :: head('Home')}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('home')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar('Beranda')}"></div>
+    <div th:replace="~{layout :: topbar('Home')}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
-    <main class="page">
+    <main class="page page--home">
       <div class="home-welcome">
         <div>
-          <p class="eyebrow">Selamat datang kembali</p>
+          <p class="eyebrow">Your daily soundtrack</p>
           <h1>Halo, <span th:text="${currentUser != null ? currentUser.firstName : 'Music Lover'}">Music Lover</span>.</h1>
           <p>Suasana apa yang ingin kamu temani hari ini?</p>
         </div>
-        <span class="home-date">
-          <svg class="icon"><use href="#i-clock"/></svg>
-          <span th:text="${journalCount > 0 ? journalCount + ' catatan mood tersimpan' : 'Mulai jurnal mood pertamamu'}">Mulai jurnal mood pertamamu</span>
-        </span>
+        <div class="welcome-actions">
+          <a class="button primary" th:href="@{/discover}">
+            <svg class="icon"><use href="#i-disc"/></svg>
+            Discover
+          </a>
+          <span class="home-date">
+            <svg class="icon"><use href="#i-clock"/></svg>
+            <span th:text="${journalCount > 0 ? journalCount + ' catatan mood tersimpan' : 'Mulai jurnal mood pertamamu'}">Mulai jurnal mood pertamamu</span>
+          </span>
+        </div>
       </div>
 
       <section class="hero reveal">
         <div class="hero-copy">
-          <p class="eyebrow">Ruang musikmu</p>
-          <h1>Musik yang mengerti suasana hatimu.</h1>
+          <p class="eyebrow eyebrow--light">MoodTune editorial</p>
+          <h1>Musik yang paham<br>suasana hatimu.</h1>
           <p>Temukan lagu untuk setiap momen, simpan yang kamu suka, dan biarkan MoodTune menemani harimu.</p>
           <div class="hero-actions">
             <a class="button light" th:href="@{/audio}">
@@ -38,15 +44,20 @@
             </a>
           </div>
         </div>
+
         <div class="hero-art" aria-hidden="true">
-          <span class="hero-ring hero-ring--one"></span>
-          <span class="hero-ring hero-ring--two"></span>
-          <span class="hero-orb">
-            <span class="hero-equalizer"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+          <div class="hero-albums">
+            <img class="hero-album hero-album--back" th:src="@{/images/covers/playlist-rain.svg}" alt="">
+            <img class="hero-album hero-album--mid" th:src="@{/images/covers/playlist-morning.svg}" alt="">
+            <img class="hero-album hero-album--front" th:src="@{/images/covers/playlist-focus.svg}" alt="">
+          </div>
+          <span class="hero-badge">
+            <svg class="icon"><use href="#i-sparkles"/></svg>
+            Dipilih sesuai mood
           </span>
-          <span class="hero-spark hero-spark--one"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <span class="hero-spark hero-spark--two"><svg class="icon"><use href="#i-music"/></svg></span>
+          <span class="hero-equalizer"><span></span><span></span><span></span><span></span><span></span><span></span></span>
         </div>
+
         <div class="hero-stats">
           <div class="hero-stat"><strong th:text="${songs.size()}">0</strong><span>lagu tersimpan</span></div>
           <div class="hero-stat"><strong th:text="${playlists.size()}">0</strong><span>playlist dibuat</span></div>
@@ -58,11 +69,11 @@
       <section class="content-section reveal">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Mulai dari sini</p>
+            <p class="eyebrow">Explore your mood</p>
             <h2>Apa yang kamu rasakan?</h2>
-            <p>Pilih mood, biarkan MoodTune menyiapkan soundtrack yang pas.</p>
+            <p>Pilih satu mood, biarkan MoodTune menyiapkan soundtrack yang pas.</p>
           </div>
-          <a class="section-link" th:href="@{/ai}">Buka AI Studio <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <a class="section-link" th:href="@{/ai}">Buka mood studio <svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
         <div class="mood-grid">
           <a class="mood-card" th:each="mood : ${moods}" th:classappend="${' mood--' + mood.slug}"
@@ -78,11 +89,11 @@
       <section class="content-section reveal" th:if="${!#lists.isEmpty(recentPlays)}">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Lanjutkan mendengarkan</p>
-            <h2>Recently Played</h2>
+            <p class="eyebrow">Recently played</p>
+            <h2>Lanjutkan mendengarkan.</h2>
             <p>Riwayat nyata dari pemutaran terakhirmu.</p>
           </div>
-          <a class="section-link" th:href="@{/profile}">Lihat profil <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <a class="section-link" th:href="@{/recent}">Lihat semua <svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
         <div class="card-grid card-grid--recent">
           <article class="recent-card" th:each="play : ${recentPlays}">
@@ -101,34 +112,57 @@
         </div>
       </section>
 
-      <section class="content-section reveal" th:if="${!#lists.isEmpty(recommendedSongs)}">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Dipilih untukmu</p>
-            <h2>Rekomendasi mood</h2>
-            <p th:text="${recommendationReason}">Pilihan terbaru dari koleksimu</p>
-          </div>
-          <a class="section-link" th:href="@{/songs}">Lihat koleksi <svg class="icon"><use href="#i-arrow-right"/></svg></a>
-        </div>
-        <div class="card-grid card-grid--songs">
-          <article class="song-card" th:each="song : ${recommendedSongs}">
-            <span class="song-cover"><svg class="icon"><use href="#i-music"/></svg></span>
-            <div class="song-info">
-              <strong th:text="${song.title}">Judul lagu</strong>
-              <span th:text="${song.artist + (song.genre != null ? ' · ' + song.genre : '')}">Artis</span>
+      <div class="split-grid" th:if="${!#lists.isEmpty(recommendedSongs) or !#lists.isEmpty(songs)}">
+        <section class="content-section reveal" th:if="${!#lists.isEmpty(recommendedSongs)}">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Recommended for you</p>
+              <h2>Dipilih untukmu.</h2>
+              <p th:text="${recommendationReason}">Pilihan terbaru dari koleksimu</p>
             </div>
-            <a class="play-button" th:href="@{/audio(title=${song.title},artist=${song.artist})}" th:attr="aria-label=|Cari ${song.title} oleh ${song.artist}|" title="Cari lagu">
+            <a class="section-link" th:href="@{/songs}">Favorites <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="card-grid card-grid--songs card-grid--feature">
+            <article class="song-card" th:each="song : ${recommendedSongs}">
+              <span class="song-cover"><svg class="icon"><use href="#i-music"/></svg></span>
+              <div class="song-info">
+                <strong th:text="${song.title}">Judul lagu</strong>
+                <span th:text="${song.artist + (song.genre != null ? ' · ' + song.genre : '')}">Artis</span>
+              </div>
+              <a class="play-button" th:href="@{/audio(title=${song.title},artist=${song.artist})}" th:attr="aria-label=|Cari ${song.title} oleh ${song.artist}|" title="Cari lagu">
+                <svg class="icon"><use href="#i-play"/></svg>
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-section reveal" th:if="${!#lists.isEmpty(songs)}">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Trending music</p>
+              <h2>Sedang diputar.</h2>
+            </div>
+          </div>
+          <div class="trending-list">
+            <a class="trending-row" th:each="song, stat : ${songs}" th:if="${stat.index < 5}"
+               th:href="@{/audio(title=${song.title},artist=${song.artist})}">
+              <span class="trending-rank" th:text="${'0' + (stat.index + 1)}">01</span>
+              <span class="song-cover"><svg class="icon"><use href="#i-music"/></svg></span>
+              <span class="trending-copy">
+                <strong th:text="${song.title}">Judul</strong>
+                <small th:text="${song.artist}">Artis</small>
+              </span>
               <svg class="icon"><use href="#i-play"/></svg>
             </a>
-          </article>
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
 
       <section class="content-section reveal" th:if="${!#lists.isEmpty(popularPlaylists)}">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Mix pilihan</p>
-            <h2>Playlist populer</h2>
+            <p class="eyebrow">Popular playlists</p>
+            <h2>Mix pilihan.</h2>
             <p>Kurasi yang paling banyak menyimpan lagu.</p>
           </div>
           <a class="section-link" th:href="@{/playlists}">Semua playlist <svg class="icon"><use href="#i-arrow-right"/></svg></a>

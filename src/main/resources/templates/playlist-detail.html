@@ -30,7 +30,12 @@
           <a class="button light" th:if="${!#lists.isEmpty(playlist.tracks)}"
              th:href="@{/audio(title=${playlist.tracks[0].song.title},artist=${playlist.tracks[0].song.artist})}">
             <svg class="icon"><use href="#i-play"/></svg>
-            Putar pertama
+            Play
+          </a>
+          <a class="button secondary" th:if="${!#lists.isEmpty(playlist.tracks)}"
+             th:href="@{/playlists/{id}/shuffle(id=${playlist.id})}">
+            <svg class="icon"><use href="#i-disc"/></svg>
+            Shuffle
           </a>
           <a class="button secondary" th:href="@{/playlists/{id}/edit(id=${playlist.id})}">
             <svg class="icon"><use href="#i-edit"/></svg>

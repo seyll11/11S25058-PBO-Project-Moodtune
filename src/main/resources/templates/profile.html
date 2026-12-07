@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Profil')}"></head>
+<head th:replace="~{layout :: head('Settings')}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('profile')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar('Profil')}"></div>
+    <div th:replace="~{layout :: topbar('Settings')}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
     <main class="page">
       <section class="page-heading">
         <div>
-          <p class="eyebrow">Ruang pribadimu</p>
-          <h1>Profil &amp; pengaturan</h1>
-          <p class="subheading">Kelola identitas akun, keamanan, dan lihat aktivitas mendengarkanmu.</p>
+          <p class="eyebrow">Your account</p>
+          <h1>Settings.</h1>
+          <p class="subheading">Kelola identitas, keamanan akun, dan lihat aktivitas mendengarkanmu.</p>
         </div>
         <a class="button secondary" th:href="@{/insights}">
           <svg class="icon"><use href="#i-chart"/></svg>

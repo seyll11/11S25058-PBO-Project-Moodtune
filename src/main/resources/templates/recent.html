@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Recently Played')}"></head>
+<body class="app-body">
+<div class="app-shell">
+  <div th:replace="~{layout :: sidebar('recent')}"></div>
+
+  <div class="app-main">
+    <div th:replace="~{layout :: topbar('Recently played')}"></div>
+    <div th:replace="~{layout :: flash}"></div>
+
+    <main class="page">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">Your listening trail</p>
+          <h1>Recently played.</h1>
+          <p class="subheading">Semua yang kamu putar belakangan ini, siap dikunjungi lagi.</p>
+        </div>
+        <div class="page-actions">
+          <span class="tag" th:text="${playCount} + ' pemutaran'">0 pemutaran</span>
+          <a class="button secondary" th:href="@{/discover}">
+            <svg class="icon"><use href="#i-disc"/></svg>
+            Discover
+          </a>
+        </div>
+      </section>
+
+      <section class="empty-state reveal" th:if="${#lists.isEmpty(plays)}">
+        <span class="empty-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <h2>Belum ada riwayat</h2>
+        <p>Putar lagu dari koleksi atau cari musik, lalu kembali ke sini untuk melanjutkannya.</p>
+        <div class="page-actions">
+          <a class="button primary" th:href="@{/audio}">Cari musik</a>
+          <a class="button secondary" th:href="@{/songs}">Buka favorites</a>
+        </div>
+      </section>
+
+      <section class="panel reveal" th:unless="${#lists.isEmpty(plays)}">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Playback history</p>
+            <h2>Terakhir diputar</h2>
+            <p>Urut dari yang paling baru.</p>
+          </div>
+          <span class="stat-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+        </div>
+
+        <div class="history-list">
+          <div class="history-row" th:each="play, stat : ${plays}">
+            <span class="history-row__rank" th:text="${stat.count}">1</span>
+            <span class="song-cover" th:classappend="${play.video} ? ' song-cover--alt'">
+              <svg class="icon"><use th:href="${play.video ? '#i-headphones' : '#i-music'}"/></svg>
+            </span>
+            <span class="history-row__copy">
+              <strong th:text="${play.title}">Judul</strong>
+              <small th:text="${play.artist ?: 'MoodTune'}">Artis</small>
+            </span>
+            <span class="tag" th:text="${play.video ? 'Video' : 'Audio'}">Audio</span>
+            <time class="history-row__time" th:text="${#temporals.format(play.playedAt, 'dd MMM · HH:mm')}">Hari ini</time>
+            <a class="icon-button" th:href="@{/audio(title=${play.title},artist=${play.artist})}" title="Putar lagi" aria-label="Putar lagi">
+              <svg class="icon"><use href="#i-play"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+    </footer>
+  </div>
+</div>
+
+<div th:replace="~{layout :: miniPlayer}"></div>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

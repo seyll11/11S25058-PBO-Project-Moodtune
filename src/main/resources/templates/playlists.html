@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Playlist')}"></head>
+<head th:replace="~{layout :: head('My Playlist')}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('playlists')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar('Playlist')}"></div>
+    <div th:replace="~{layout :: topbar('My Playlist')}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
     <main class="page">
       <section class="page-heading">
         <div>
-          <p class="eyebrow">Mix sesuai suasana</p>
-          <h1>Playlist</h1>
-          <p class="subheading">Rangkai koleksi lagu menjadi soundtrack untuk setiap momen dan mood.</p>
+          <p class="eyebrow">Your collection</p>
+          <h1>My playlist.</h1>
+          <p class="subheading">Rangkai lagu favorit menjadi soundtrack untuk setiap momen dan mood.</p>
         </div>
         <div class="page-actions">
           <a class="button secondary" th:href="@{/ai}">
