@@ -4010,6 +4010,25 @@ body.auth-body {
   text-decoration: underline;
 }
 
+/* Keep auth copy legible on the white panel (WCAG AA). */
+.auth-back,
+.auth-panel .subheading,
+.auth-panel .auth-alert p,
+.auth-footnote {
+  color: var(--muted-strong);
+}
+
+.auth-divider {
+  color: var(--muted-strong);
+}
+
+.auth-panel .eyebrow,
+.auth-link,
+.auth-back:hover,
+.auth-link:hover {
+  color: #b8452f;
+}
+
 /* ---------- Error pages ---------------------------------------------------- */
 
 .http-error {
