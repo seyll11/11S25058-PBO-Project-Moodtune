@@ -14,7 +14,7 @@
         <div>
           <p class="eyebrow">Your daily soundtrack</p>
           <h1>Halo, <span th:text="${currentUser != null ? currentUser.firstName : 'Music Lover'}">Music Lover</span>.</h1>
-          <p>Suasana apa yang ingin kamu temani hari ini?</p>
+          <p>Aktivitas apa yang ingin kamu temani hari ini?</p>
         </div>
         <div class="welcome-actions">
           <a class="button primary" th:href="@{/discover}">
@@ -23,23 +23,23 @@
           </a>
           <span class="home-date">
             <svg class="icon"><use href="#i-clock"/></svg>
-            <span th:text="${journalCount > 0 ? journalCount + ' catatan mood tersimpan' : 'Mulai jurnal mood pertamamu'}">Mulai jurnal mood pertamamu</span>
+            <span th:text="${journalCount > 0 ? journalCount + ' catatan aktivitas tersimpan' : 'Mulai jejak aktivitas pertamamu'}">Mulai jejak aktivitas pertamamu</span>
           </span>
         </div>
       </div>
 
       <section class="hero reveal">
         <div class="hero-copy">
-          <p class="eyebrow eyebrow--light">Nadarasa · nada untuk rasa</p>
-          <h1>Nada yang menemani<br>setiap rasamu.</h1>
-          <p>Pilih rasa yang sedang kamu bawa hari ini, lalu biarkan Nadarasa menyusun nada yang pas untuknya.</p>
+          <p class="eyebrow eyebrow--light">Seirama · irama untuk aktivitas</p>
+          <h1>Musik yang seirama<br>dengan aktivitasmu.</h1>
+          <p>Pilih aktivitas yang sedang kamu jalani, lalu biarkan Seirama menyusun musik yang seirama dengannya.</p>
           <div class="hero-actions">
             <a class="button light" th:href="@{/audio}">
               <svg class="icon"><use href="#i-play"/></svg>
               Cari musik
             </a>
             <a class="hero-link" th:href="@{/ai}">
-              Jelajah Rasa dengan AI
+              Jelajah Aktivitas dengan AI
               <svg class="icon"><use href="#i-arrow-up-right"/></svg>
             </a>
           </div>
@@ -53,7 +53,7 @@
           </div>
           <span class="hero-badge">
             <svg class="icon"><use href="#i-sparkles"/></svg>
-            Dipilih sesuai mood
+            Dipilih sesuai aktivitas
           </span>
           <span class="hero-equalizer"><span></span><span></span><span></span><span></span><span></span><span></span></span>
         </div>
@@ -61,27 +61,27 @@
         <div class="hero-stats">
           <div class="hero-stat"><strong th:text="${songs.size()}">0</strong><span>lagu tersimpan</span></div>
           <div class="hero-stat"><strong th:text="${playlists.size()}">0</strong><span>playlist dibuat</span></div>
-          <a class="hero-stat" th:href="@{/journal}"><strong th:text="${journalCount}">0</strong><span>jurnal mood</span></a>
-          <a class="hero-stat" th:href="@{/insights}"><strong>∞</strong><span>kemungkinan suasana</span></a>
+          <a class="hero-stat" th:href="@{/journal}"><strong th:text="${journalCount}">0</strong><span>jejak aktivitas</span></a>
+          <a class="hero-stat" th:href="@{/insights}"><strong>∞</strong><span>kemungkinan aktivitas</span></a>
         </div>
       </section>
 
       <section class="content-section reveal">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Explore your mood</p>
-            <h2>Apa yang kamu rasakan?</h2>
-            <p>Pilih satu mood, biarkan Nadarasa menyiapkan soundtrack yang pas.</p>
+            <p class="eyebrow">Pilih aktivitasmu</p>
+            <h2>Apa yang sedang kamu lakukan?</h2>
+            <p>Pilih satu aktivitas, biarkan Seirama menyiapkan musik yang seirama.</p>
           </div>
-          <a class="section-link" th:href="@{/ai}">Buka mood studio <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <a class="section-link" th:href="@{/ai}">Buka Studio Aktivitas <svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
-        <div class="mood-grid">
-          <a class="mood-card" th:each="mood : ${moods}" th:classappend="${' mood--' + mood.slug}"
-             th:href="@{/ai(mood=${mood.slug})}">
-            <span class="mood-card__icon"><svg class="icon" th:href="${'#i-' + mood.icon}"><use th:href="${'#i-' + mood.icon}"/></svg></span>
-            <strong th:text="${mood.label}">Happy</strong>
-            <small th:text="${mood.tagline}">Cerah dan penuh energi</small>
-            <span class="mood-card__arrow"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
+        <div class="activity-grid">
+          <a class="activity-card" th:each="activity : ${activities}" th:classappend="${' activity--' + activity.slug}"
+             th:href="@{/ai(activity=${activity.slug})}">
+            <span class="activity-card__icon"><svg class="icon" th:href="${'#i-' + activity.icon}"><use th:href="${'#i-' + activity.icon}"/></svg></span>
+            <strong th:text="${activity.label}">Happy</strong>
+            <small th:text="${activity.tagline}">Cerah dan penuh energi</small>
+            <span class="activity-card__arrow"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
           </a>
         </div>
       </section>
@@ -102,7 +102,7 @@
             </span>
             <div class="recent-meta">
               <strong th:text="${play.title}">Judul lagu</strong>
-              <span th:text="${play.artist ?: 'Nadarasa'}">Artis</span>
+              <span th:text="${play.artist ?: 'Seirama'}">Artis</span>
               <small><svg class="icon"><use href="#i-clock"/></svg><span th:text="${#temporals.format(play.playedAt, 'dd MMM · HH:mm')}">Hari ini</span></small>
             </div>
             <a class="play-button" th:href="@{/audio(title=${play.title},artist=${play.artist})}" th:attr="aria-label=|Putar ulang ${play.title}|" title="Putar ulang">
@@ -172,7 +172,7 @@
             <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
               <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
               <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-              <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
+              <span class="cover-label" th:text="${playlist.activityTag ?: 'SEIRAMA MIX'}">SEIRAMA MIX</span>
             </a>
             <div class="playlist-info">
               <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -197,7 +197,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

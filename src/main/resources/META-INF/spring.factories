@@ -1,1 +1,1 @@
-org.springframework.boot.env.EnvironmentPostProcessor=id.nadarasa.config.DatabaseUrlEnvironmentPostProcessor
+org.springframework.boot.env.EnvironmentPostProcessor=id.seirama.config.DatabaseUrlEnvironmentPostProcessor

@@ -16,9 +16,9 @@
       </a>
 
       <section class="form-card reveal">
-        <p class="eyebrow">Mix sesuai mood</p>
+        <p class="eyebrow">Mix sesuai aktivitas</p>
         <h1 th:text="${playlistId != null ? 'Edit playlist' : 'Buat playlist'}">Buat playlist</h1>
-        <p class="subheading">Beri nama, cerita, dan warna cover yang mewakili suasana playlist ini.</p>
+        <p class="subheading">Beri nama, cerita, dan warna cover yang cocok untuk aktivitas playlist ini.</p>
 
         <form method="post" th:object="${form}" th:action="${playlistId != null ? '/playlists/' + playlistId : '/playlists'}">
           <label>Nama playlist
@@ -31,10 +31,10 @@
           </label>
           <p class="field-error" th:errors="*{description}"></p>
 
-          <label>Tag mood <span class="muted">(opsional)</span>
-            <input type="text" th:field="*{moodTag}" maxlength="80" placeholder="Focus, Rainy day, Morning...">
+          <label>Tag aktivitas <span class="muted">(opsional)</span>
+            <input type="text" th:field="*{activityTag}" maxlength="80" placeholder="Belajar, Lari pagi, Perjalanan...">
           </label>
-          <p class="field-error" th:errors="*{moodTag}"></p>
+          <p class="field-error" th:errors="*{activityTag}"></p>
 
           <div class="field-row">
             <label>Gaya cover
@@ -65,7 +65,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

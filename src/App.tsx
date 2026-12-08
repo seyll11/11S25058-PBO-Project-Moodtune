@@ -38,7 +38,7 @@ import type {
 
 type WorkspaceTab = 'songs' | 'playlists' | 'ai' | 'theme' | 'insights';
 
-function NadarasaAppShell({
+function SeiramaAppShell({
   isDark,
   onToggleTheme,
 }: {
@@ -132,7 +132,7 @@ function NadarasaAppShell({
         <div className="flex flex-col items-center gap-3">
           <Disc3 className="h-8 w-8 animate-spin text-blue-600" />
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Menyiapkan studio Nadarasa...
+            Menyiapkan studio Seirama...
           </p>
         </div>
       </div>
@@ -149,7 +149,7 @@ function NadarasaAppShell({
     artist: string;
     genre: string;
     releaseYear: number;
-    moodNote: string | null;
+    activityNote: string | null;
   }) => {
     if (editingSong) {
       const res = await api.updateSong(editingSong.id, payload);
@@ -176,7 +176,7 @@ function NadarasaAppShell({
   const handleSavePlaylist = async (payload: {
     name: string;
     description: string | null;
-    moodTag: string | null;
+    activityTag: string | null;
     coverVariant: CoverVariant;
   }) => {
     if (editingPlaylist) {
@@ -218,7 +218,7 @@ function NadarasaAppShell({
       artist: assignTargetSong.artist,
       genre: assignTargetSong.genre,
       releaseYear: assignTargetSong.releaseYear,
-      moodNote: assignTargetSong.reason || null,
+      activityNote: assignTargetSong.reason || null,
     });
     setSongs((prev) => [created.song, ...prev]);
     return created.song.id;
@@ -267,7 +267,7 @@ function NadarasaAppShell({
   }> = [
     { id: 'songs', label: 'Koleksi Lagu', shortLabel: 'Koleksi', icon: Music2 },
     { id: 'playlists', label: 'Playlist', shortLabel: 'Playlist', icon: ListMusic },
-    { id: 'ai', label: 'AI Studio', shortLabel: 'AI Mood', icon: Sparkles },
+    { id: 'ai', label: 'AI Studio', shortLabel: 'AI Activity', icon: Sparkles },
     { id: 'theme', label: 'Penjelas Tema', shortLabel: 'Tema', icon: BookOpen },
     {
       id: 'insights',
@@ -285,10 +285,10 @@ function NadarasaAppShell({
           ? 'Detail Playlist'
           : 'Playlist'
         : activeTab === 'ai'
-          ? 'AI Mood & Generator'
+          ? 'AI Activity & Generator'
           : activeTab === 'theme'
             ? 'Penjelas Tema Lagu'
-            : 'Wawasan & Jurnal Mood';
+            : 'Wawasan & Jurnal Activity';
 
   const displayName =
     profile?.displayName ||
@@ -302,7 +302,7 @@ function NadarasaAppShell({
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex h-16 items-center px-6 border-b border-zinc-200 dark:border-zinc-800">
           <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap">
-            Nadarasa
+            Seirama
           </span>
         </div>
 
@@ -358,7 +358,7 @@ function NadarasaAppShell({
           <div className="mx-auto flex h-[52px] lg:h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 min-w-0">
               <span className="font-display text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50 lg:hidden whitespace-nowrap">
-                Nadarasa
+                Seirama
               </span>
               <span className="text-zinc-300 dark:text-zinc-700 lg:hidden">/</span>
               <h1 className="font-display text-sm sm:text-base lg:text-lg font-bold text-zinc-950 dark:text-zinc-50 truncate">
@@ -517,7 +517,7 @@ function NadarasaAppShell({
               key={`${aiInitialMode}-${aiPromptRequest?.nonce || 0}`}
               songs={songs}
               initialTab={aiInitialMode}
-              initialMoodPrompt={aiPromptRequest?.prompt || null}
+              initialActivityPrompt={aiPromptRequest?.prompt || null}
               onSongSaved={(newSong) => {
                 setSongs((prev) => [newSong, ...prev]);
                 showToast(`"${newSong.title}" disimpan ke koleksi.`);
@@ -533,9 +533,9 @@ function NadarasaAppShell({
           {activeTab === 'insights' && (
             <InsightsJournalView
               songs={songs}
-              onAskAiFromJournal={(moodPrompt) => {
+              onAskAiFromJournal={(activityPrompt) => {
                 setAiInitialMode('recommend');
-                setAiPromptRequest({ prompt: moodPrompt, nonce: Date.now() });
+                setAiPromptRequest({ prompt: activityPrompt, nonce: Date.now() });
                 setActiveTab('ai');
               }}
               onAddFirstSong={() => {
@@ -639,7 +639,7 @@ export default function App() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('nadarasa-theme');
+    const saved = window.localStorage.getItem('seirama-theme');
     if (saved === 'dark') {
       setIsDark(true);
       document.documentElement.classList.add('dark');
@@ -652,7 +652,7 @@ export default function App() {
     setIsDark((prev) => {
       const next = !prev;
       document.documentElement.classList.toggle('dark', next);
-      window.localStorage.setItem('nadarasa-theme', next ? 'dark' : 'light');
+      window.localStorage.setItem('seirama-theme', next ? 'dark' : 'light');
       return next;
     });
   };
@@ -660,7 +660,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AudioPlayerProvider>
-        <NadarasaAppShell isDark={isDark} onToggleTheme={toggleTheme} />
+        <SeiramaAppShell isDark={isDark} onToggleTheme={toggleTheme} />
       </AudioPlayerProvider>
     </AuthProvider>
   );

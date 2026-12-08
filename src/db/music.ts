@@ -8,7 +8,7 @@ export interface CreateSongInput {
   artist: string;
   genre: string;
   releaseYear: number;
-  moodNote?: string | null;
+  activityNote?: string | null;
 }
 
 export interface UpdateSongInput {
@@ -16,20 +16,20 @@ export interface UpdateSongInput {
   artist?: string;
   genre?: string;
   releaseYear?: number;
-  moodNote?: string | null;
+  activityNote?: string | null;
 }
 
 export interface CreatePlaylistInput {
   name: string;
   description?: string | null;
-  moodTag?: string | null;
+  activityTag?: string | null;
   coverVariant?: CoverVariant;
 }
 
 export interface UpdatePlaylistInput {
   name?: string;
   description?: string | null;
-  moodTag?: string | null;
+  activityTag?: string | null;
   coverVariant?: CoverVariant;
 }
 
@@ -56,7 +56,7 @@ export async function createSongForUser(userId: number, input: CreateSongInput) 
         artist: input.artist,
         genre: input.genre,
         releaseYear: input.releaseYear,
-        moodNote: input.moodNote || null,
+        activityNote: input.activityNote || null,
       })
       .returning();
     return created;
@@ -79,7 +79,7 @@ export async function updateSongForUser(
         ...(input.artist !== undefined ? { artist: input.artist } : {}),
         ...(input.genre !== undefined ? { genre: input.genre } : {}),
         ...(input.releaseYear !== undefined ? { releaseYear: input.releaseYear } : {}),
-        ...(input.moodNote !== undefined ? { moodNote: input.moodNote || null } : {}),
+        ...(input.activityNote !== undefined ? { activityNote: input.activityNote || null } : {}),
       })
       .where(and(eq(songs.id, songId), eq(songs.userId, userId)))
       .returning();
@@ -112,7 +112,7 @@ export async function listPlaylistsByUser(userId: number) {
         userId: playlists.userId,
         name: playlists.name,
         description: playlists.description,
-        moodTag: playlists.moodTag,
+        activityTag: playlists.activityTag,
         coverVariant: playlists.coverVariant,
         createdAt: playlists.createdAt,
         updatedAt: playlists.updatedAt,
@@ -151,7 +151,7 @@ export async function getPlaylistDetailForUser(
         artist: songs.artist,
         genre: songs.genre,
         releaseYear: songs.releaseYear,
-        moodNote: songs.moodNote,
+        activityNote: songs.activityNote,
         createdAt: songs.createdAt,
         position: playlistSongs.position,
         addedAt: playlistSongs.addedAt,
@@ -183,7 +183,7 @@ export async function createPlaylistForUser(
         userId,
         name: input.name,
         description: input.description || null,
-        moodTag: input.moodTag || null,
+        activityTag: input.activityTag || null,
         coverVariant: input.coverVariant || 'focus',
       })
       .returning();
@@ -211,7 +211,7 @@ export async function updatePlaylistForUser(
         ...(input.description !== undefined
           ? { description: input.description || null }
           : {}),
-        ...(input.moodTag !== undefined ? { moodTag: input.moodTag || null } : {}),
+        ...(input.activityTag !== undefined ? { activityTag: input.activityTag || null } : {}),
         ...(input.coverVariant !== undefined
           ? { coverVariant: input.coverVariant }
           : {}),
@@ -376,7 +376,7 @@ export async function reorderPlaylistTracksForUser(
 export interface SaveGeneratedPlaylistInput {
   name: string;
   description: string;
-  moodTag: string;
+  activityTag: string;
   coverVariant: CoverVariant;
   tracks: Array<{
     songId: number | null;
@@ -438,7 +438,7 @@ export async function saveGeneratedPlaylistForUser(
             artist: track.artist.trim(),
             genre: track.genre.trim() || 'Pop',
             releaseYear: track.releaseYear || new Date().getFullYear(),
-            moodNote: track.reason || input.moodTag || null,
+            activityNote: track.reason || input.activityTag || null,
           })
           .returning();
 
@@ -453,7 +453,7 @@ export async function saveGeneratedPlaylistForUser(
           userId,
           name: input.name.trim(),
           description: input.description?.trim() || null,
-          moodTag: input.moodTag?.trim() || null,
+          activityTag: input.activityTag?.trim() || null,
           coverVariant: input.coverVariant || 'focus',
         })
         .returning();

@@ -1,27 +1,27 @@
 databases:
-  - name: nadarasa-db
+  - name: seirama-db
     plan: free
-    databaseName: nadarasa
-    user: nadarasa
+    databaseName: seirama
+    user: seirama
 
 services:
   - type: web
-    name: nadarasa
+    name: seirama
     runtime: docker
     plan: free
     healthCheckPath: /login
     envVars:
-      - key: NADARASA_ADMIN_USERNAME
+      - key: SEIRAMA_ADMIN_USERNAME
         value: admin
-      - key: NADARASA_ADMIN_PASSWORD
+      - key: SEIRAMA_ADMIN_PASSWORD
         value: admin123
-      - key: NADARASA_ADMIN_SYNC_PASSWORD
+      - key: SEIRAMA_ADMIN_SYNC_PASSWORD
         value: "true"
       # Render mengisi connection string PostgreSQL (postgresql://...).
       # DatabaseUrlEnvironmentPostProcessor mengubahnya menjadi URL JDBC.
       - key: DATABASE_URL
         fromDatabase:
-          name: nadarasa-db
+          name: seirama-db
           property: connectionString
       - key: GEMINI_API_KEY
         sync: false

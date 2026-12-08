@@ -25,9 +25,9 @@
     return;
   }
 
-  const storageKey = "nadarasa.mini-player";
-  const volumeKey = "nadarasa.mini-player.volume";
-  const repeatKey = "nadarasa.mini-player.repeat";
+  const storageKey = "seirama.mini-player";
+  const volumeKey = "seirama.mini-player.volume";
+  const repeatKey = "seirama.mini-player.repeat";
   const validVideoId = (id) => /^[A-Za-z0-9_-]{11}$/.test(id || "");
   let repeat = false;
   try {
@@ -82,7 +82,7 @@
   };
 
   const setTrack = (trackTitle, trackArtist) => {
-    title.textContent = trackTitle || "Nadarasa";
+    title.textContent = trackTitle || "Seirama";
     artist.textContent = trackArtist || "";
     status.textContent = "";
     showPlayer();
@@ -94,7 +94,7 @@
     const token = tokenMeta ? tokenMeta.getAttribute("content") : "";
     if (!token) return;
     const data = new URLSearchParams();
-    data.set("title", trackTitle || "Nadarasa");
+    data.set("title", trackTitle || "Seirama");
     if (trackArtist) data.set("artist", trackArtist);
     data.set("kind", kind || "audio");
     fetch("/api/plays", {

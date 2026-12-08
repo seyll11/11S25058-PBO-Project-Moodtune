@@ -276,9 +276,9 @@ export function SongsView({
                         <p className="font-medium text-zinc-950 dark:text-zinc-50">
                           {song.title}
                         </p>
-                        {song.moodNote && (
+                        {song.activityNote && (
                           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
-                            {song.moodNote}
+                            {song.activityNote}
                           </p>
                         )}
                       </td>
@@ -317,13 +317,13 @@ export function SongsView({
                                 type="button"
                                 onClick={() =>
                                   void playSoundscape({
-                                    moodOrPrompt: `${song.title} oleh ${song.artist} (${song.genre})`,
+                                    activityOrPrompt: `${song.title} oleh ${song.artist} (${song.genre})`,
                                     title: song.title,
                                     artist: song.artist,
                                     genre: song.genre,
                                   })
                                 }
-                                title="Putar AI Mood Soundscape"
+                                title="Putar AI Activity Soundscape"
                                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-blue-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-blue-400 transition-colors"
                               >
                                 <AudioLines className="h-4 w-4" />
@@ -392,9 +392,9 @@ export function SongsView({
                   </div>
                 </div>
 
-                {song.moodNote && (
+                {song.activityNote && (
                   <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                    {song.moodNote}
+                    {song.activityNote}
                   </p>
                 )}
 
@@ -434,7 +434,7 @@ export function SongsView({
                       type="button"
                       onClick={() =>
                         void playSoundscape({
-                          moodOrPrompt: `${song.title} oleh ${song.artist} (${song.genre})`,
+                          activityOrPrompt: `${song.title} oleh ${song.artist} (${song.genre})`,
                           title: song.title,
                           artist: song.artist,
                           genre: song.genre,

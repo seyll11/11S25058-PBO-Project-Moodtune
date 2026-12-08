@@ -12,11 +12,11 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # Jalankan sebagai user non-root; folder data untuk database H2 default
-RUN useradd --system --uid 1001 nadarasa \
+RUN useradd --system --uid 1001 seirama \
     && mkdir -p /app/data \
-    && chown -R nadarasa:nadarasa /app
-COPY --from=build --chown=nadarasa:nadarasa /app/target/*.jar app.jar
-USER nadarasa
+    && chown -R seirama:seirama /app
+COPY --from=build --chown=seirama:seirama /app/target/*.jar app.jar
+USER seirama
 
 # Batasi memori supaya muat di paket Render gratis (512 MB)
 ENV JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"

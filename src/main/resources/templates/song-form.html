@@ -18,7 +18,7 @@
       <section class="form-card reveal">
         <p class="eyebrow">Koleksi musik</p>
         <h1 th:text="${songId != null ? 'Edit lagu' : 'Tambah lagu'}">Tambah lagu</h1>
-        <p class="subheading">Simpan detail lagu agar Nadarasa bisa merekomendasikannya di momen yang tepat.</p>
+        <p class="subheading">Simpan detail lagu agar Seirama bisa merekomendasikannya di momen yang tepat.</p>
 
         <form method="post" th:object="${form}" th:action="${songId != null ? '/songs/' + songId : '/songs'}">
           <label>Judul lagu
@@ -42,10 +42,10 @@
           <p class="field-error" th:errors="*{genre}"></p>
           <p class="field-error" th:errors="*{releaseYear}"></p>
 
-          <label>Catatan suasana hati <span class="muted">(opsional)</span>
-            <textarea th:field="*{moodNote}" maxlength="500" rows="4" placeholder="Kenangan atau suasana yang terkait dengan lagu ini"></textarea>
+          <label>Catatan aktivitas <span class="muted">(opsional)</span>
+            <textarea th:field="*{activityNote}" maxlength="500" rows="4" placeholder="Aktivitas atau momen yang cocok untuk lagu ini"></textarea>
           </label>
-          <p class="field-error" th:errors="*{moodNote}"></p>
+          <p class="field-error" th:errors="*{activityNote}"></p>
 
           <div class="form-actions">
             <a class="button secondary" th:href="@{/songs}">Batal</a>
@@ -59,7 +59,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

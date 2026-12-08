@@ -67,7 +67,7 @@ export function PlaylistsView({
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           Buat playlist manual dari koleksi lagu Anda, atau gunakan AI Playlist
-          Generator untuk menyusun playlist otomatis berdasarkan tema dan mood.
+          Generator untuk menyusun playlist otomatis berdasarkan tema dan activity.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -148,10 +148,10 @@ export function PlaylistsView({
                   <span className="font-mono tabular-nums">
                     {pl.trackCount} lagu
                   </span>
-                  {pl.moodTag && (
+                  {pl.activityTag && (
                     <>
                       <span aria-hidden="true"> · </span>
-                      <span>{pl.moodTag}</span>
+                      <span>{pl.activityTag}</span>
                     </>
                   )}
                 </p>

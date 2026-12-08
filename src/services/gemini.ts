@@ -3,7 +3,7 @@ import type { SongRow } from '../db/schema.ts';
 import type {
   GeneratedPlaylistDraft,
   LyricsThemeExplanation,
-  MoodRecommendationResponse,
+  ActivityRecommendationResponse,
   SoundscapeBlueprint,
 } from '../types/music.ts';
 
@@ -156,23 +156,23 @@ function summarizeLibrary(userSongs: SongRow[]) {
     .map(
       (s) =>
         `ID:${s.id} | "${s.title}" oleh ${s.artist} | Genre: ${s.genre} | Tahun: ${s.releaseYear}${
-          s.moodNote ? ` | Catatan: ${s.moodNote}` : ''
+          s.activityNote ? ` | Catatan: ${s.activityNote}` : ''
         }`
     )
     .join('\n');
 }
 
-export async function recommendSongsByMood(
-  moodPrompt: string,
+export async function recommendSongsByActivity(
+  activityPrompt: string,
   userSongs: SongRow[]
-): Promise<MoodRecommendationResponse> {
+): Promise<ActivityRecommendationResponse> {
   const ai = getGeminiClient();
   const libraryText = summarizeLibrary(userSongs);
 
   const response = await generateWithRetry(() =>
     ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: `Suasana hati / aktivitas pengguna: "${moodPrompt}"
+      contents: `Suasana hati / aktivitas pengguna: "${activityPrompt}"
 
 Daftar lagu dalam koleksi pribadi pengguna saat ini:
 ${libraryText}
@@ -185,19 +185,19 @@ Gunakan Bahasa Indonesia yang natural, hangat, dan ringkas.`,
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah kurator musik editorial Nadarasa. Selalu rekomendasikan lagu nyata yang benar-benar ada (bukan lagu fiktif). Jelaskan alasan kecocokan suasana hati tiap lagu dalam 1 kalimat ringkas berbahasa Indonesia.',
+          'Anda adalah kurator musik editorial Seirama. Selalu rekomendasikan lagu nyata yang benar-benar ada (bukan lagu fiktif). Jelaskan alasan kecocokan suasana hati tiap lagu dalam 1 kalimat ringkas berbahasa Indonesia.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-            moodSummary: {
+            activitySummary: {
               type: Type.STRING,
               description: 'Ringkasan singkat suasana hati atau tema dalam 2-4 kata.',
             },
             curationNote: {
               type: Type.STRING,
               description:
-                'Catatan kurasi editorial singkat (1-2 kalimat) tentang arah musik untuk mood ini.',
+                'Catatan kurasi editorial singkat (1-2 kalimat) tentang arah musik untuk activity ini.',
             },
             recommendations: {
               type: Type.ARRAY,
@@ -222,7 +222,7 @@ Gunakan Bahasa Indonesia yang natural, hangat, dan ringkas.`,
                   reason: {
                     type: Type.STRING,
                     description:
-                      'Alasan singkat mengapa lagu ini cocok dengan mood pengguna.',
+                      'Alasan singkat mengapa lagu ini cocok dengan activity pengguna.',
                   },
                 },
                 required: [
@@ -236,14 +236,14 @@ Gunakan Bahasa Indonesia yang natural, hangat, dan ringkas.`,
               },
             },
           },
-          required: ['moodSummary', 'curationNote', 'recommendations'],
+          required: ['activitySummary', 'curationNote', 'recommendations'],
         },
       },
     })
   );
 
   const rawText = (response.text ?? '{}').trim();
-  const parsed = JSON.parse(rawText) as MoodRecommendationResponse;
+  const parsed = JSON.parse(rawText) as ActivityRecommendationResponse;
 
   const validLibraryIds = new Set(userSongs.map((s) => s.id));
   const sanitized = (parsed.recommendations || []).map((item) => {
@@ -260,7 +260,7 @@ Gunakan Bahasa Indonesia yang natural, hangat, dan ringkas.`,
   });
 
   return {
-    moodSummary: parsed.moodSummary || moodPrompt,
+    activitySummary: parsed.activitySummary || activityPrompt,
     curationNote: parsed.curationNote || 'Kurasi lagu sesuai suasana hati Anda.',
     recommendations: sanitized,
   };
@@ -291,7 +291,7 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah kurator playlist Nadarasa. Buat judul playlist yang puitis namun jelas, deskripsi editorial singkat, dan susunan lagu nyata yang kohesif dalam Bahasa Indonesia.',
+          'Anda adalah kurator playlist Seirama. Buat judul playlist yang puitis namun jelas, deskripsi editorial singkat, dan susunan lagu nyata yang kohesif dalam Bahasa Indonesia.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -304,10 +304,10 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
               type: Type.STRING,
               description: 'Deskripsi singkat playlist (1-2 kalimat).',
             },
-            moodTag: {
+            activityTag: {
               type: Type.STRING,
               description:
-                'Label mood singkat (2-3 kata, mis. "Fokus Tenang" atau "Hujan Senja").',
+                'Label activity singkat (2-3 kata, mis. "Fokus Tenang" atau "Hujan Senja").',
             },
             coverVariant: {
               type: Type.STRING,
@@ -337,7 +337,7 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
               },
             },
           },
-          required: ['name', 'description', 'moodTag', 'coverVariant', 'tracks'],
+          required: ['name', 'description', 'activityTag', 'coverVariant', 'tracks'],
         },
       },
     })
@@ -354,8 +354,8 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
 
   return {
     name: parsed.name || `Playlist: ${themePrompt}`,
-    description: parsed.description || 'Playlist kurasi otomatis oleh Nadarasa AI.',
-    moodTag: parsed.moodTag || themePrompt,
+    description: parsed.description || 'Playlist kurasi otomatis oleh Seirama AI.',
+    activityTag: parsed.activityTag || themePrompt,
     coverVariant: variant,
     tracks: (parsed.tracks || []).map((item) => {
       const isValidLib =
@@ -390,7 +390,7 @@ Catatan penting: Jangan menyalin atau menuliskan lirik lagu berhak cipta secara 
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah analis musik dan kurator lirik Nadarasa. Berikan penjelasan makna dan tema lagu secara umum, informatif, empatik, tanpa mereproduksi teks lirik berhak cipta.',
+          'Anda adalah analis musik dan kurator lirik Seirama. Berikan penjelasan makna dan tema lagu secara umum, informatif, empatik, tanpa mereproduksi teks lirik berhak cipta.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -454,16 +454,16 @@ Catatan penting: Jangan menyalin atau menuliskan lirik lagu berhak cipta secara 
   };
 }
 
-export async function composeMoodSoundscape(input: {
-  moodOrPrompt: string;
+export async function composeActivitySoundscape(input: {
+  activityOrPrompt: string;
   title?: string;
   artist?: string;
   genre?: string;
 }): Promise<SoundscapeBlueprint> {
   const ai = getGeminiClient();
   const contextLine = input.title
-    ? `Lagu referensi: "${input.title}" oleh ${input.artist || 'Artis'} (${input.genre || 'Umum'}). Suasana: ${input.moodOrPrompt}`
-    : `Suasana hati / tema: "${input.moodOrPrompt}"`;
+    ? `Lagu referensi: "${input.title}" oleh ${input.artist || 'Artis'} (${input.genre || 'Umum'}). Suasana: ${input.activityOrPrompt}`
+    : `Suasana hati / tema: "${input.activityOrPrompt}"`;
 
   const response = await generateWithRetry(() =>
     ai.models.generateContent({
@@ -482,13 +482,13 @@ Aturan musikalisasi:
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah komposer musik digital Nadarasa. Hasilkan aransemen progresi 4 akor dengan frekuensi Hz yang akurat secara teori musik agar terdengar harmonis dan menenangkan saat dimainkan oleh synthesizer Web Audio.',
+          'Anda adalah komposer musik digital Seirama. Hasilkan aransemen progresi 4 akor dengan frekuensi Hz yang akurat secara teori musik agar terdengar harmonis dan menenangkan saat dimainkan oleh synthesizer Web Audio.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
           properties: {
             title: { type: Type.STRING },
-            moodDescription: { type: Type.STRING },
+            activityDescription: { type: Type.STRING },
             bpm: { type: Type.INTEGER },
             waveform: {
               type: Type.STRING,
@@ -516,7 +516,7 @@ Aturan musikalisasi:
           },
           required: [
             'title',
-            'moodDescription',
+            'activityDescription',
             'bpm',
             'waveform',
             'scaleName',
@@ -560,8 +560,8 @@ Aturan musikalisasi:
 
   return {
     title: parsed.title || 'Alunan Suasana Hati',
-    moodDescription:
-      parsed.moodDescription || 'Komposisi instrumental adaptif sesuai mood Anda.',
+    activityDescription:
+      parsed.activityDescription || 'Komposisi instrumental adaptif sesuai activity Anda.',
     bpm: Math.max(58, Math.min(132, Number(parsed.bpm) || 74)),
     waveform: validWaveform,
     scaleName: parsed.scaleName || 'A Minor',

@@ -92,7 +92,7 @@ export function AudioPlayerBar() {
 
   const handleSwitchToSoundscape = () => {
     void playSoundscape({
-      moodOrPrompt: activeTrack.genre
+      activityOrPrompt: activeTrack.genre
         ? `${activeTrack.title} oleh ${activeTrack.artist} (${activeTrack.genre})`
         : `${activeTrack.title} oleh ${activeTrack.artist}`,
       title: activeTrack.title,
@@ -216,7 +216,7 @@ export function AudioPlayerBar() {
 
       {/* Desktop Bottom Dock Player */}
       <aside
-        aria-label="Pemutar audio Nadarasa"
+        aria-label="Pemutar audio Seirama"
         className="hidden lg:flex fixed bottom-0 left-64 right-0 z-30 h-[72px] items-center justify-between gap-4 border-t border-zinc-200 bg-white/95 px-6 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95"
       >
         {/* Left: Track / Soundscape Info */}
@@ -412,7 +412,7 @@ export function AudioPlayerBar() {
               ) : (
                 soundscape && (
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-full">
-                    {soundscape.scaleName} · {soundscape.moodDescription}
+                    {soundscape.scaleName} · {soundscape.activityDescription}
                   </p>
                 )
               )}
@@ -477,7 +477,7 @@ export function AudioPlayerBar() {
             )}
           </div>
 
-          {activeTrack.artist !== 'Nadarasa AI Soundscape' && (
+          {activeTrack.artist !== 'Seirama AI Soundscape' && (
             <div className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
               <button
                 type="button"
@@ -712,7 +712,7 @@ export function AudioPlayerBar() {
               </select>
             </div>
 
-            {activeTrack.artist !== 'Nadarasa AI Soundscape' && (
+            {activeTrack.artist !== 'Seirama AI Soundscape' && (
               <div className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950">
                 <button
                   type="button"

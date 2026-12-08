@@ -25,7 +25,7 @@ export const songs = pgTable('songs', {
   artist: text('artist').notNull(),
   genre: text('genre').notNull(),
   releaseYear: integer('release_year').notNull(),
-  moodNote: text('mood_note'),
+  activityNote: text('activity_note'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -36,7 +36,7 @@ export const playlists = pgTable('playlists', {
     .notNull(),
   name: text('name').notNull(),
   description: text('description'),
-  moodTag: text('mood_tag'),
+  activityTag: text('activity_tag'),
   coverVariant: text('cover_variant').default('focus').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
@@ -60,12 +60,12 @@ export const playlistSongs = pgTable(
   ]
 );
 
-export const moodJournals = pgTable('mood_journals', {
+export const activityJournals = pgTable('activity_journals', {
   id: serial('id').primaryKey(),
   userId: integer('user_id')
     .references(() => users.id, { onDelete: 'cascade' })
     .notNull(),
-  moodLabel: text('mood_label').notNull(),
+  activityLabel: text('activity_label').notNull(),
   energyLevel: integer('energy_level').default(3).notNull(),
   note: text('note').notNull(),
   linkedSongId: integer('linked_song_id').references(() => songs.id, {
@@ -79,7 +79,7 @@ export const moodJournals = pgTable('mood_journals', {
 export const usersRelations = relations(users, ({ many }) => ({
   songs: many(songs),
   playlists: many(playlists),
-  moodJournals: many(moodJournals),
+  activityJournals: many(activityJournals),
 }));
 
 export const songsRelations = relations(songs, ({ one, many }) => ({
@@ -88,7 +88,7 @@ export const songsRelations = relations(songs, ({ one, many }) => ({
     references: [users.id],
   }),
   playlistLinks: many(playlistSongs),
-  moodJournalLinks: many(moodJournals),
+  activityJournalLinks: many(activityJournals),
 }));
 
 export const playlistsRelations = relations(playlists, ({ one, many }) => ({
@@ -110,13 +110,13 @@ export const playlistSongsRelations = relations(playlistSongs, ({ one }) => ({
   }),
 }));
 
-export const moodJournalsRelations = relations(moodJournals, ({ one }) => ({
+export const activityJournalsRelations = relations(activityJournals, ({ one }) => ({
   owner: one(users, {
-    fields: [moodJournals.userId],
+    fields: [activityJournals.userId],
     references: [users.id],
   }),
   linkedSong: one(songs, {
-    fields: [moodJournals.linkedSongId],
+    fields: [activityJournals.linkedSongId],
     references: [songs.id],
   }),
 }));
@@ -125,5 +125,5 @@ export type UserRow = typeof users.$inferSelect;
 export type SongRow = typeof songs.$inferSelect;
 export type PlaylistRow = typeof playlists.$inferSelect;
 export type PlaylistSongRow = typeof playlistSongs.$inferSelect;
-export type MoodJournalRow = typeof moodJournals.$inferSelect;
+export type ActivityJournalRow = typeof activityJournals.$inferSelect;
 

@@ -16,19 +16,19 @@ import { api } from '../lib/api.ts';
 import { useAudioPlayer } from '../context/AudioPlayerContext.tsx';
 import type {
   DistributionStat,
-  MoodJournalEntry,
+  ActivityJournalEntry,
   MusicInsightsSummary,
   Song,
 } from '../types/music.ts';
 
 interface InsightsJournalViewProps {
   songs: Song[];
-  onAskAiFromJournal: (moodPrompt: string) => void;
+  onAskAiFromJournal: (activityPrompt: string) => void;
   onAddFirstSong: () => void;
   onNotify: (message: string) => void;
 }
 
-const MOOD_CHOICES = [
+const ACTIVITY_CHOICES = [
   'Tenang',
   'Bahagia',
   'Fokus',
@@ -120,14 +120,14 @@ export function InsightsJournalView({
   const { playTrackYouTube, isTrackPlaying } = useAudioPlayer();
 
   const [insights, setInsights] = useState<MusicInsightsSummary | null>(null);
-  const [journals, setJournals] = useState<MoodJournalEntry[]>([]);
+  const [journals, setJournals] = useState<ActivityJournalEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Journal form state
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [moodLabel, setMoodLabel] = useState('Tenang');
+  const [activityLabel, setActivityLabel] = useState('Tenang');
   const [energyLevel, setEnergyLevel] = useState(3);
   const [entryDate, setEntryDate] = useState(todayStr);
   const [linkedSongId, setLinkedSongId] = useState<string>('');
@@ -137,7 +137,7 @@ export function InsightsJournalView({
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterMood, setFilterMood] = useState('Semua');
+  const [filterActivity, setFilterActivity] = useState('Semua');
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -155,7 +155,7 @@ export function InsightsJournalView({
       setError(
         err instanceof Error
           ? err.message
-          : 'Gagal memuat statistik dan jurnal mood.'
+          : 'Gagal memuat statistik dan jurnal activity.'
       );
     } finally {
       setLoading(false);
@@ -168,7 +168,7 @@ export function InsightsJournalView({
 
   const resetForm = () => {
     setEditingId(null);
-    setMoodLabel('Tenang');
+    setActivityLabel('Tenang');
     setEnergyLevel(3);
     setEntryDate(todayStr);
     setLinkedSongId('');
@@ -176,9 +176,9 @@ export function InsightsJournalView({
     setFormError(null);
   };
 
-  const handleStartEdit = (entry: MoodJournalEntry) => {
+  const handleStartEdit = (entry: ActivityJournalEntry) => {
     setEditingId(entry.id);
-    setMoodLabel(entry.moodLabel);
+    setActivityLabel(entry.activityLabel);
     setEnergyLevel(entry.energyLevel);
     setEntryDate(entry.entryDate);
     setLinkedSongId(entry.linkedSongId ? String(entry.linkedSongId) : '');
@@ -198,7 +198,7 @@ export function InsightsJournalView({
     setFormError(null);
     try {
       const payload = {
-        moodLabel: moodLabel.trim() || 'Tenang',
+        activityLabel: activityLabel.trim() || 'Tenang',
         energyLevel,
         note: note.trim(),
         linkedSongId: linkedSongId ? Number(linkedSongId) : null,
@@ -210,18 +210,18 @@ export function InsightsJournalView({
         setJournals((prev) =>
           prev.map((j) => (j.id === editingId ? res.journal : j))
         );
-        onNotify('Entri jurnal mood berhasil diperbarui.');
+        onNotify('Entri jurnal activity berhasil diperbarui.');
       } else {
         const res = await api.createJournal(payload);
         setJournals((prev) => [res.journal, ...prev]);
-        onNotify('Jurnal mood hari ini berhasil disimpan.');
+        onNotify('Jurnal activity hari ini berhasil disimpan.');
       }
       resetForm();
       const refreshed = await api.getInsights();
       setInsights(refreshed.insights);
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : 'Gagal menyimpan jurnal mood.'
+        err instanceof Error ? err.message : 'Gagal menyimpan jurnal activity.'
       );
     } finally {
       setSaving(false);
@@ -234,7 +234,7 @@ export function InsightsJournalView({
       await api.deleteJournal(id);
       setJournals((prev) => prev.filter((j) => j.id !== id));
       setConfirmDeleteId(null);
-      onNotify('Entri jurnal mood dihapus.');
+      onNotify('Entri jurnal activity dihapus.');
       const refreshed = await api.getInsights();
       setInsights(refreshed.insights);
     } catch (err) {
@@ -249,21 +249,21 @@ export function InsightsJournalView({
   const filteredJournals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return journals.filter((j) => {
-      const matchesMood = filterMood === 'Semua' || j.moodLabel === filterMood;
+      const matchesActivity = filterActivity === 'Semua' || j.activityLabel === filterActivity;
       const matchesQuery =
         !q ||
         j.note.toLowerCase().includes(q) ||
-        j.moodLabel.toLowerCase().includes(q) ||
+        j.activityLabel.toLowerCase().includes(q) ||
         (j.linkedSong &&
           `${j.linkedSong.title} ${j.linkedSong.artist}`
             .toLowerCase()
             .includes(q));
-      return matchesMood && matchesQuery;
+      return matchesActivity && matchesQuery;
     });
-  }, [journals, searchQuery, filterMood]);
+  }, [journals, searchQuery, filterActivity]);
 
-  const availableJournalMoods = useMemo(() => {
-    const set = new Set(journals.map((j) => j.moodLabel));
+  const availableJournalActivitys = useMemo(() => {
+    const set = new Set(journals.map((j) => j.activityLabel));
     return ['Semua', ...Array.from(set)];
   }, [journals]);
 
@@ -347,7 +347,7 @@ export function InsightsJournalView({
 
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
               <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                Entri Jurnal Mood
+                Entri Jurnal Activity
               </p>
               <p className="mt-2 font-mono text-2xl font-bold text-zinc-950 dark:text-zinc-50 tabular-nums">
                 {insights.totalJournalEntries}
@@ -355,7 +355,7 @@ export function InsightsJournalView({
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                 {insights.averageEnergy !== null
                   ? `Bulan ini: ${insights.entriesThisMonth} · Energi ${insights.averageEnergy}/5`
-                  : 'Belum ada catatan mood'}
+                  : 'Belum ada catatan activity'}
               </p>
             </div>
           </div>
@@ -376,7 +376,7 @@ export function InsightsJournalView({
                   Statistik Musik Koleksi
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Dihitung otomatis dari lagu tersimpan dan riwayat jurnal mood Anda.
+                  Dihitung otomatis dari lagu tersimpan dan riwayat jurnal activity Anda.
                 </p>
               </div>
             </div>
@@ -413,17 +413,17 @@ export function InsightsJournalView({
                 emptyText="Belum ada data tahun rilis lagu."
               />
               <DistributionList
-                title="Tren Mood Jurnal Harian"
-                items={insights.moodBreakdown}
-                emptyText="Catat jurnal mood pertama Anda di bawah untuk melihat polanya."
+                title="Tren Activity Jurnal Harian"
+                items={insights.activityBreakdown}
+                emptyText="Catat jurnal activity pertama Anda di bawah untuk melihat polanya."
               />
             </div>
           </div>
         </section>
       )}
 
-      {/* Daily Mood Journal Section */}
-      <section aria-label="Jurnal mood harian" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Daily Activity Journal Section */}
+      <section aria-label="Jurnal activity harian" className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Form Catat / Edit Jurnal */}
         <div className="lg:col-span-5">
           <form
@@ -435,8 +435,8 @@ export function InsightsJournalView({
                 <BookHeart className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
                   {editingId !== null
-                    ? 'Edit Catatan Mood'
-                    : 'Catat Jurnal Mood Hari Ini'}
+                    ? 'Edit Catatan Activity'
+                    : 'Catat Jurnal Activity Hari Ini'}
                 </h2>
               </div>
               {editingId !== null && (
@@ -461,13 +461,13 @@ export function InsightsJournalView({
                 Suasana Hati Utama
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {MOOD_CHOICES.map((choice) => {
-                  const active = moodLabel === choice;
+                {ACTIVITY_CHOICES.map((choice) => {
+                  const active = activityLabel === choice;
                   return (
                     <button
                       key={choice}
                       type="button"
-                      onClick={() => setMoodLabel(choice)}
+                      onClick={() => setActivityLabel(choice)}
                       className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                         active
                           ? 'border-blue-600 bg-blue-600 text-white'
@@ -570,7 +570,7 @@ export function InsightsJournalView({
                   ? 'Menyimpan...'
                   : editingId !== null
                     ? 'Simpan Perubahan'
-                    : 'Simpan Jurnal Mood'}
+                    : 'Simpan Jurnal Activity'}
               </span>
             </button>
           </form>
@@ -590,16 +590,16 @@ export function InsightsJournalView({
               />
             </div>
 
-            {availableJournalMoods.length > 1 && (
+            {availableJournalActivitys.length > 1 && (
               <select
-                aria-label="Filter mood jurnal"
-                value={filterMood}
-                onChange={(e) => setFilterMood(e.target.value)}
+                aria-label="Filter activity jurnal"
+                value={filterActivity}
+                onChange={(e) => setFilterActivity(e.target.value)}
                 className="min-h-[42px] rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 focus:border-blue-600 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
               >
-                {availableJournalMoods.map((m) => (
+                {availableJournalActivitys.map((m) => (
                   <option key={m} value={m}>
-                    {m === 'Semua' ? 'Semua Mood' : m}
+                    {m === 'Semua' ? 'Semua Activity' : m}
                   </option>
                 ))}
               </select>
@@ -610,13 +610,13 @@ export function InsightsJournalView({
             <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                 {journals.length === 0
-                  ? 'Belum ada catatan jurnal mood.'
+                  ? 'Belum ada catatan jurnal activity.'
                   : 'Tidak ada entri jurnal yang cocok dengan pencarian.'}
               </p>
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 {journals.length === 0
                   ? 'Catat suasana hati harian Anda di sebelah kiri untuk melacak pola emosi dan meminta saran lagu AI.'
-                  : 'Coba ubah kata kunci atau filter mood.'}
+                  : 'Coba ubah kata kunci atau filter activity.'}
               </p>
             </div>
           ) : (
@@ -630,7 +630,7 @@ export function InsightsJournalView({
                       </span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-semibold text-blue-600 dark:text-blue-400">
-                        {entry.moodLabel}
+                        {entry.activityLabel}
                       </span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono tabular-nums">
@@ -719,7 +719,7 @@ export function InsightsJournalView({
                       type="button"
                       onClick={() =>
                         onAskAiFromJournal(
-                          `${entry.moodLabel} — ${entry.note.slice(0, 140)}`
+                          `${entry.activityLabel} — ${entry.note.slice(0, 140)}`
                         )
                       }
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 whitespace-nowrap"

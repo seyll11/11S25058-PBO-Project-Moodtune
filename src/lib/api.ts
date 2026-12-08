@@ -4,8 +4,8 @@ import type {
   CoverVariant,
   GeneratedPlaylistDraft,
   LyricsThemeExplanation,
-  MoodJournalEntry,
-  MoodRecommendationResponse,
+  ActivityJournalEntry,
+  ActivityRecommendationResponse,
   MusicInsightsSummary,
   Playlist,
   PlaylistDetail,
@@ -54,7 +54,7 @@ export const api = {
     artist: string;
     genre: string;
     releaseYear: number;
-    moodNote?: string | null;
+    activityNote?: string | null;
   }) =>
     authFetch<{ song: Song }>('/api/songs', {
       method: 'POST',
@@ -67,7 +67,7 @@ export const api = {
       artist: string;
       genre: string;
       releaseYear: number;
-      moodNote: string | null;
+      activityNote: string | null;
     }>
   ) =>
     authFetch<{ song: Song }>(`/api/songs/${id}`, {
@@ -85,7 +85,7 @@ export const api = {
   createPlaylist: (payload: {
     name: string;
     description?: string | null;
-    moodTag?: string | null;
+    activityTag?: string | null;
     coverVariant?: CoverVariant;
   }) =>
     authFetch<{ playlist: Playlist }>('/api/playlists', {
@@ -97,7 +97,7 @@ export const api = {
     payload: Partial<{
       name: string;
       description: string | null;
-      moodTag: string | null;
+      activityTag: string | null;
       coverVariant: CoverVariant;
     }>
   ) =>
@@ -129,10 +129,10 @@ export const api = {
       }
     ),
 
-  recommendByMood: (mood: string) =>
-    authFetch<MoodRecommendationResponse>('/api/ai/recommend', {
+  recommendByActivity: (activity: string) =>
+    authFetch<ActivityRecommendationResponse>('/api/ai/recommend', {
       method: 'POST',
-      body: JSON.stringify({ mood }),
+      body: JSON.stringify({ activity }),
     }),
   generatePlaylist: (theme: string, trackCount: number) =>
     authFetch<{ draft: GeneratedPlaylistDraft }>('/api/ai/generate-playlist', {
@@ -142,7 +142,7 @@ export const api = {
   saveGeneratedPlaylist: (draft: {
     name: string;
     description: string;
-    moodTag: string;
+    activityTag: string;
     coverVariant: CoverVariant;
     tracks: RecommendedTrack[];
   }) =>
@@ -172,7 +172,7 @@ export const api = {
       )}&artist=${encodeURIComponent(artist)}`
     ),
   composeSoundscape: (payload: {
-    moodOrPrompt: string;
+    activityOrPrompt: string;
     title?: string;
     artist?: string;
     genre?: string;
@@ -185,29 +185,29 @@ export const api = {
   getInsights: () =>
     authFetch<{ insights: MusicInsightsSummary }>('/api/insights'),
   listJournals: () =>
-    authFetch<{ journals: MoodJournalEntry[] }>('/api/journals'),
+    authFetch<{ journals: ActivityJournalEntry[] }>('/api/journals'),
   createJournal: (payload: {
-    moodLabel: string;
+    activityLabel: string;
     energyLevel: number;
     note: string;
     linkedSongId?: number | null;
     entryDate: string;
   }) =>
-    authFetch<{ journal: MoodJournalEntry }>('/api/journals', {
+    authFetch<{ journal: ActivityJournalEntry }>('/api/journals', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   updateJournal: (
     id: number,
     payload: Partial<{
-      moodLabel: string;
+      activityLabel: string;
       energyLevel: number;
       note: string;
       linkedSongId: number | null;
       entryDate: string;
     }>
   ) =>
-    authFetch<{ journal: MoodJournalEntry }>(`/api/journals/${id}`, {
+    authFetch<{ journal: ActivityJournalEntry }>(`/api/journals/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),

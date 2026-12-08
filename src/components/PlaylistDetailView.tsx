@@ -198,10 +198,10 @@ export function PlaylistDetailView({
         <div className="flex-1 min-w-0 space-y-3">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             <span>Playlist</span>
-            {detail.moodTag && (
+            {detail.activityTag && (
               <>
                 <span aria-hidden="true"> · </span>
-                <span>{detail.moodTag}</span>
+                <span>{detail.activityTag}</span>
               </>
             )}
             <span aria-hidden="true"> · </span>
@@ -263,8 +263,8 @@ export function PlaylistDetailView({
               type="button"
               onClick={() =>
                 void playSoundscape({
-                  moodOrPrompt: detail.moodTag
-                    ? `${detail.name} — suasana ${detail.moodTag}`
+                  activityOrPrompt: detail.activityTag
+                    ? `${detail.name} — suasana ${detail.activityTag}`
                     : detail.name,
                 })
               }

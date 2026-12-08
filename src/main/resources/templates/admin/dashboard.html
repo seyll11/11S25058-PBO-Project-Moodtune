@@ -14,7 +14,7 @@
         <div>
           <p class="eyebrow">Control room</p>
           <h1>Dashboard administrator</h1>
-          <p>Pantau pengguna, koleksi musik, dan aktivitas mendengarkan Nadarasa secara real-time.</p>
+          <p>Pantau pengguna, koleksi musik, dan aktivitas mendengarkan Seirama secara real-time.</p>
         </div>
         <div class="page-actions">
           <a class="button light" th:href="@{/admin/users/new}">
@@ -59,7 +59,7 @@
           <strong th:text="${totalPlays}">0</strong>
           <span class="stat-delta">
             <svg class="icon"><use href="#i-journal"/></svg>
-            <span th:text="${insights.totalJournalEntries} + ' jurnal mood'">0 jurnal mood</span>
+            <span th:text="${insights.totalJournalEntries} + ' jejak aktivitas'">0 jejak aktivitas</span>
           </span>
         </article>
       </section>
@@ -108,7 +108,7 @@
               </span>
               <div class="admin-list-item__copy">
                 <strong th:text="${play.title}">Judul</strong>
-                <span th:text="${(play.artist ?: 'Nadarasa') + ' · @' + play.username}">Artis</span>
+                <span th:text="${(play.artist ?: 'Seirama') + ' · @' + play.username}">Artis</span>
               </div>
               <time th:text="${#temporals.format(play.playedAt, 'HH:mm')}">10:00</time>
             </div>
@@ -166,7 +166,7 @@
               <span class="song-cover"><svg class="icon"><use href="#i-playlist"/></svg></span>
               <div class="admin-list-item__copy">
                 <strong th:text="${playlist.name}">Playlist</strong>
-                <span th:text="${playlist.moodTag ?: 'Nadarasa mix'}">Mood</span>
+                <span th:text="${playlist.activityTag ?: 'Seirama mix'}">Activity</span>
               </div>
               <span class="tag" th:text="${playlist.tracks.size()} + ' lagu'">0 lagu</span>
             </a>
@@ -176,7 +176,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
       <span>Admin control room · Spring Boot</span>
     </footer>
   </div>

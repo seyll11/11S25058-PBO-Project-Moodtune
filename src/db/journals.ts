@@ -1,22 +1,22 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from './index.ts';
-import { moodJournals, playlists, songs } from './schema.ts';
+import { activityJournals, playlists, songs } from './schema.ts';
 import type {
   DistributionStat,
-  MoodJournalEntry,
+  ActivityJournalEntry,
   MusicInsightsSummary,
 } from '../types/music.ts';
 
-export interface CreateMoodJournalInput {
-  moodLabel: string;
+export interface CreateActivityJournalInput {
+  activityLabel: string;
   energyLevel: number;
   note: string;
   linkedSongId?: number | null;
   entryDate: string;
 }
 
-export interface UpdateMoodJournalInput {
-  moodLabel?: string;
+export interface UpdateActivityJournalInput {
+  activityLabel?: string;
   energyLevel?: number;
   note?: string;
   linkedSongId?: number | null;
@@ -26,7 +26,7 @@ export interface UpdateMoodJournalInput {
 function mapJournalRow(row: {
   id: number;
   userId: number;
-  moodLabel: string;
+  activityLabel: string;
   energyLevel: number;
   note: string;
   linkedSongId: number | null;
@@ -37,11 +37,11 @@ function mapJournalRow(row: {
   songTitle: string | null;
   songArtist: string | null;
   songGenre: string | null;
-}): MoodJournalEntry {
+}): ActivityJournalEntry {
   return {
     id: row.id,
     userId: row.userId,
-    moodLabel: row.moodLabel,
+    activityLabel: row.activityLabel,
     energyLevel: row.energyLevel,
     note: row.note,
     linkedSongId: row.linkedSongId,
@@ -63,26 +63,26 @@ function mapJournalRow(row: {
 async function getJournalByIdForUser(
   userId: number,
   journalId: number
-): Promise<MoodJournalEntry | null> {
+): Promise<ActivityJournalEntry | null> {
   const rows = await db
     .select({
-      id: moodJournals.id,
-      userId: moodJournals.userId,
-      moodLabel: moodJournals.moodLabel,
-      energyLevel: moodJournals.energyLevel,
-      note: moodJournals.note,
-      linkedSongId: moodJournals.linkedSongId,
-      entryDate: moodJournals.entryDate,
-      createdAt: moodJournals.createdAt,
-      updatedAt: moodJournals.updatedAt,
+      id: activityJournals.id,
+      userId: activityJournals.userId,
+      activityLabel: activityJournals.activityLabel,
+      energyLevel: activityJournals.energyLevel,
+      note: activityJournals.note,
+      linkedSongId: activityJournals.linkedSongId,
+      entryDate: activityJournals.entryDate,
+      createdAt: activityJournals.createdAt,
+      updatedAt: activityJournals.updatedAt,
       songId: songs.id,
       songTitle: songs.title,
       songArtist: songs.artist,
       songGenre: songs.genre,
     })
-    .from(moodJournals)
-    .leftJoin(songs, eq(moodJournals.linkedSongId, songs.id))
-    .where(and(eq(moodJournals.id, journalId), eq(moodJournals.userId, userId)));
+    .from(activityJournals)
+    .leftJoin(songs, eq(activityJournals.linkedSongId, songs.id))
+    .where(and(eq(activityJournals.id, journalId), eq(activityJournals.userId, userId)));
 
   return rows[0] ? mapJournalRow(rows[0]) : null;
 }
@@ -101,47 +101,47 @@ async function validateOwnedSongId(
 
 export async function listJournalsByUser(
   userId: number
-): Promise<MoodJournalEntry[]> {
+): Promise<ActivityJournalEntry[]> {
   try {
     const rows = await db
       .select({
-        id: moodJournals.id,
-        userId: moodJournals.userId,
-        moodLabel: moodJournals.moodLabel,
-        energyLevel: moodJournals.energyLevel,
-        note: moodJournals.note,
-        linkedSongId: moodJournals.linkedSongId,
-        entryDate: moodJournals.entryDate,
-        createdAt: moodJournals.createdAt,
-        updatedAt: moodJournals.updatedAt,
+        id: activityJournals.id,
+        userId: activityJournals.userId,
+        activityLabel: activityJournals.activityLabel,
+        energyLevel: activityJournals.energyLevel,
+        note: activityJournals.note,
+        linkedSongId: activityJournals.linkedSongId,
+        entryDate: activityJournals.entryDate,
+        createdAt: activityJournals.createdAt,
+        updatedAt: activityJournals.updatedAt,
         songId: songs.id,
         songTitle: songs.title,
         songArtist: songs.artist,
         songGenre: songs.genre,
       })
-      .from(moodJournals)
-      .leftJoin(songs, eq(moodJournals.linkedSongId, songs.id))
-      .where(eq(moodJournals.userId, userId))
-      .orderBy(desc(moodJournals.entryDate), desc(moodJournals.id));
+      .from(activityJournals)
+      .leftJoin(songs, eq(activityJournals.linkedSongId, songs.id))
+      .where(eq(activityJournals.userId, userId))
+      .orderBy(desc(activityJournals.entryDate), desc(activityJournals.id));
 
     return rows.map(mapJournalRow);
   } catch (error) {
     console.error('listJournalsByUser failed:', error);
-    throw new Error('Gagal memuat riwayat jurnal mood.', { cause: error });
+    throw new Error('Gagal memuat riwayat jurnal activity.', { cause: error });
   }
 }
 
 export async function createJournalForUser(
   userId: number,
-  input: CreateMoodJournalInput
-): Promise<MoodJournalEntry> {
+  input: CreateActivityJournalInput
+): Promise<ActivityJournalEntry> {
   try {
     const validSongId = await validateOwnedSongId(userId, input.linkedSongId);
     const [created] = await db
-      .insert(moodJournals)
+      .insert(activityJournals)
       .values({
         userId,
-        moodLabel: input.moodLabel,
+        activityLabel: input.activityLabel,
         energyLevel: input.energyLevel,
         note: input.note,
         linkedSongId: validSongId,
@@ -156,15 +156,15 @@ export async function createJournalForUser(
     return full;
   } catch (error) {
     console.error('createJournalForUser failed:', error);
-    throw new Error('Gagal menyimpan entri jurnal mood.', { cause: error });
+    throw new Error('Gagal menyimpan entri jurnal activity.', { cause: error });
   }
 }
 
 export async function updateJournalForUser(
   userId: number,
   journalId: number,
-  input: UpdateMoodJournalInput
-): Promise<MoodJournalEntry | null> {
+  input: UpdateActivityJournalInput
+): Promise<ActivityJournalEntry | null> {
   try {
     const validSongId =
       input.linkedSongId !== undefined
@@ -172,9 +172,9 @@ export async function updateJournalForUser(
         : undefined;
 
     const [updated] = await db
-      .update(moodJournals)
+      .update(activityJournals)
       .set({
-        ...(input.moodLabel !== undefined ? { moodLabel: input.moodLabel } : {}),
+        ...(input.activityLabel !== undefined ? { activityLabel: input.activityLabel } : {}),
         ...(input.energyLevel !== undefined
           ? { energyLevel: input.energyLevel }
           : {}),
@@ -184,7 +184,7 @@ export async function updateJournalForUser(
         updatedAt: new Date(),
       })
       .where(
-        and(eq(moodJournals.id, journalId), eq(moodJournals.userId, userId))
+        and(eq(activityJournals.id, journalId), eq(activityJournals.userId, userId))
       )
       .returning();
 
@@ -192,7 +192,7 @@ export async function updateJournalForUser(
     return await getJournalByIdForUser(userId, updated.id);
   } catch (error) {
     console.error('updateJournalForUser failed:', error);
-    throw new Error('Gagal memperbarui entri jurnal mood.', { cause: error });
+    throw new Error('Gagal memperbarui entri jurnal activity.', { cause: error });
   }
 }
 
@@ -202,15 +202,15 @@ export async function deleteJournalForUser(
 ): Promise<boolean> {
   try {
     const deleted = await db
-      .delete(moodJournals)
+      .delete(activityJournals)
       .where(
-        and(eq(moodJournals.id, journalId), eq(moodJournals.userId, userId))
+        and(eq(activityJournals.id, journalId), eq(activityJournals.userId, userId))
       )
       .returning();
     return deleted.length > 0;
   } catch (error) {
     console.error('deleteJournalForUser failed:', error);
-    throw new Error('Gagal menghapus entri jurnal mood.', { cause: error });
+    throw new Error('Gagal menghapus entri jurnal activity.', { cause: error });
   }
 }
 
@@ -237,7 +237,7 @@ export async function getMusicInsightsForUser(
     const [userSongs, userPlaylists, userJournals] = await Promise.all([
       db.select().from(songs).where(eq(songs.userId, userId)),
       db.select({ id: playlists.id }).from(playlists).where(eq(playlists.userId, userId)),
-      db.select().from(moodJournals).where(eq(moodJournals.userId, userId)),
+      db.select().from(activityJournals).where(eq(activityJournals.userId, userId)),
     ]);
 
     const genreCounts = new Map<string, number>();
@@ -268,14 +268,14 @@ export async function getMusicInsightsForUser(
       }
     }
 
-    const moodCounts = new Map<string, number>();
+    const activityCounts = new Map<string, number>();
     let energySum = 0;
     const nowMonthPrefix = new Date().toISOString().slice(0, 7);
     let entriesThisMonth = 0;
 
     for (const j of userJournals) {
-      const label = j.moodLabel.trim() || 'Lainnya';
-      moodCounts.set(label, (moodCounts.get(label) || 0) + 1);
+      const label = j.activityLabel.trim() || 'Lainnya';
+      activityCounts.set(label, (activityCounts.get(label) || 0) + 1);
       energySum += j.energyLevel;
       if (j.entryDate.startsWith(nowMonthPrefix)) {
         entriesThisMonth += 1;
@@ -306,7 +306,7 @@ export async function getMusicInsightsForUser(
       genreBreakdown: buildDistribution(genreCounts, userSongs.length, 6),
       decadeBreakdown,
       topArtists: buildDistribution(artistCounts, userSongs.length, 5),
-      moodBreakdown: buildDistribution(moodCounts, userJournals.length, 6),
+      activityBreakdown: buildDistribution(activityCounts, userJournals.length, 6),
     };
   } catch (error) {
     console.error('getMusicInsightsForUser failed:', error);

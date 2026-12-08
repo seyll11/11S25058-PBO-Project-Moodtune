@@ -14,11 +14,11 @@
         <div>
           <p class="eyebrow">Pola dalam koleksimu</p>
           <h1>Music insights</h1>
-          <p class="subheading">Kenali cerita di balik musik dan suasana hatimu dari data yang nyata.</p>
+          <p class="subheading">Kenali musik yang menemani setiap aktivitasmu dari data yang nyata.</p>
         </div>
         <a class="button secondary" th:href="@{/journal/new}">
           <svg class="icon"><use href="#i-plus"/></svg>
-          Catat mood baru
+          Catat aktivitas baru
         </a>
       </section>
 
@@ -70,14 +70,14 @@
           <div class="panel-head">
             <div>
               <p class="eyebrow">Riwayat</p>
-              <h2>Suasana hati</h2>
-              <p>Mood yang paling sering kamu catat.</p>
+              <h2>Aktivitas</h2>
+              <p>Aktivitas yang paling sering kamu catat.</p>
             </div>
             <span class="stat-icon"><svg class="icon"><use href="#i-heart"/></svg></span>
           </div>
-          <p class="empty-inline" th:if="${#lists.isEmpty(insights.moodBreakdown)}">Catat mood untuk mulai melihat polanya.</p>
-          <div class="distribution" th:each="stat : ${insights.moodBreakdown}">
-            <div class="row-between"><span th:text="${stat.key}">Mood</span><strong th:text="${stat.value} + ' catatan'">0</strong></div>
+          <p class="empty-inline" th:if="${#lists.isEmpty(insights.activityBreakdown)}">Catat aktivitas untuk mulai melihat polanya.</p>
+          <div class="distribution" th:each="stat : ${insights.activityBreakdown}">
+            <div class="row-between"><span th:text="${stat.key}">Activity</span><strong th:text="${stat.value} + ' catatan'">0</strong></div>
             <div class="bar lilac"><span th:style="${'width:' + (stat.value * 100.0 / insights.totalJournalEntries) + '%'}"></span></div>
           </div>
         </article>
@@ -135,7 +135,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

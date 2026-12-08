@@ -25,7 +25,7 @@ export const requireAuth = async (
     const decodedToken = await adminAuth.verifyIdToken(token);
     req.user = decodedToken;
 
-    const email = decodedToken.email || `${decodedToken.uid}@nadarasa.local`;
+    const email = decodedToken.email || `${decodedToken.uid}@seirama.local`;
     const displayName =
       typeof decodedToken.name === 'string' ? decodedToken.name : null;
 

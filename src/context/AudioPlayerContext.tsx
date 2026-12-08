@@ -63,7 +63,7 @@ interface AudioPlayerContextValue {
   playTrackYouTube: (track: PlayableTrack, queue?: PlayableTrack[]) => Promise<void>;
   playTrackPreview: (track: PlayableTrack, queue?: PlayableTrack[]) => Promise<void>;
   playSoundscape: (options: {
-    moodOrPrompt: string;
+    activityOrPrompt: string;
     title?: string;
     artist?: string;
     genre?: string;
@@ -806,7 +806,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   const playSoundscape = useCallback(
     async (options: {
-      moodOrPrompt: string;
+      activityOrPrompt: string;
       title?: string;
       artist?: string;
       genre?: string;
@@ -825,8 +825,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
               genre: options.genre,
             }
           : {
-              title: options.moodOrPrompt,
-              artist: 'Nadarasa AI Soundscape',
+              title: options.activityOrPrompt,
+              artist: 'Seirama AI Soundscape',
             }
       );
       setIsLoading(true);

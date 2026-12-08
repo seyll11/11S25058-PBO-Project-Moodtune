@@ -27,11 +27,11 @@ import {
   updateJournalForUser,
 } from './src/db/journals.ts';
 import {
-  composeMoodSoundscape,
+  composeActivitySoundscape,
   explainSongLyricsTheme,
   GeminiServiceError,
   generatePlaylistDraft,
-  recommendSongsByMood,
+  recommendSongsByActivity,
 } from './src/services/gemini.ts';
 import { findYouTubeCandidates } from './src/services/youtube.ts';
 import type { CoverVariant } from './src/types/music.ts';
@@ -71,7 +71,7 @@ async function startServer() {
 
   app.post('/api/songs', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const { title, artist, genre, releaseYear, moodNote } = req.body || {};
+      const { title, artist, genre, releaseYear, activityNote } = req.body || {};
       if (!title?.trim() || !artist?.trim() || !genre?.trim()) {
         res.status(400).json({ error: 'Judul, artis, dan genre wajib diisi.' });
         return;
@@ -86,7 +86,7 @@ async function startServer() {
         artist: artist.trim(),
         genre: genre.trim(),
         releaseYear: yearNum,
-        moodNote: typeof moodNote === 'string' ? moodNote.trim() : null,
+        activityNote: typeof activityNote === 'string' ? activityNote.trim() : null,
       });
       res.status(201).json({ song });
     } catch (error: unknown) {
@@ -102,7 +102,7 @@ async function startServer() {
         res.status(400).json({ error: 'ID lagu tidak valid.' });
         return;
       }
-      const { title, artist, genre, releaseYear, moodNote } = req.body || {};
+      const { title, artist, genre, releaseYear, activityNote } = req.body || {};
       let parsedYear: number | undefined;
       if (releaseYear !== undefined) {
         parsedYear = Number(releaseYear);
@@ -116,10 +116,10 @@ async function startServer() {
         artist: typeof artist === 'string' ? artist.trim() : undefined,
         genre: typeof genre === 'string' ? genre.trim() : undefined,
         releaseYear: parsedYear,
-        moodNote:
-          moodNote !== undefined
-            ? typeof moodNote === 'string'
-              ? moodNote.trim()
+        activityNote:
+          activityNote !== undefined
+            ? typeof activityNote === 'string'
+              ? activityNote.trim()
               : null
             : undefined,
       });
@@ -167,7 +167,7 @@ async function startServer() {
 
   app.post('/api/playlists', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const { name, description, moodTag, coverVariant } = req.body || {};
+      const { name, description, activityTag, coverVariant } = req.body || {};
       if (!name?.trim()) {
         res.status(400).json({ error: 'Nama playlist wajib diisi.' });
         return;
@@ -178,7 +178,7 @@ async function startServer() {
       const playlist = await createPlaylistForUser(req.dbUser!.id, {
         name: name.trim(),
         description: typeof description === 'string' ? description.trim() : null,
-        moodTag: typeof moodTag === 'string' ? moodTag.trim() : null,
+        activityTag: typeof activityTag === 'string' ? activityTag.trim() : null,
         coverVariant: validVariant,
       });
       res.status(201).json({ playlist });
@@ -216,7 +216,7 @@ async function startServer() {
         res.status(400).json({ error: 'ID playlist tidak valid.' });
         return;
       }
-      const { name, description, moodTag, coverVariant } = req.body || {};
+      const { name, description, activityTag, coverVariant } = req.body || {};
       const updated = await updatePlaylistForUser(req.dbUser!.id, playlistId, {
         name: typeof name === 'string' ? name.trim() : undefined,
         description:
@@ -225,10 +225,10 @@ async function startServer() {
               ? description.trim()
               : null
             : undefined,
-        moodTag:
-          moodTag !== undefined
-            ? typeof moodTag === 'string'
-              ? moodTag.trim()
+        activityTag:
+          activityTag !== undefined
+            ? typeof activityTag === 'string'
+              ? activityTag.trim()
               : null
             : undefined,
         coverVariant:
@@ -371,7 +371,7 @@ async function startServer() {
     }
   );
 
-  // Music Insights & Daily Mood Journal endpoints
+  // Music Insights & Daily Activity Journal endpoints
   app.get('/api/insights', requireAuth, async (req: AuthRequest, res) => {
     try {
       const insights = await getMusicInsightsForUser(req.dbUser!.id);
@@ -389,18 +389,18 @@ async function startServer() {
       res.json({ journals });
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : 'Gagal memuat jurnal mood.';
+        error instanceof Error ? error.message : 'Gagal memuat jurnal activity.';
       res.status(500).json({ error: message });
     }
   });
 
   app.post('/api/journals', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const { moodLabel, energyLevel, note, linkedSongId, entryDate } =
+      const { activityLabel, energyLevel, note, linkedSongId, entryDate } =
         req.body || {};
-      if (!moodLabel?.trim() || !note?.trim()) {
+      if (!activityLabel?.trim() || !note?.trim()) {
         res.status(400).json({
-          error: 'Kategori mood dan catatan refleksi wajib diisi.',
+          error: 'Kategori activity dan catatan refleksi wajib diisi.',
         });
         return;
       }
@@ -418,7 +418,7 @@ async function startServer() {
           : null;
 
       const journal = await createJournalForUser(req.dbUser!.id, {
-        moodLabel: moodLabel.trim(),
+        activityLabel: activityLabel.trim(),
         energyLevel: safeEnergy,
         note: note.trim(),
         linkedSongId:
@@ -428,7 +428,7 @@ async function startServer() {
       res.status(201).json({ journal });
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : 'Gagal menyimpan jurnal mood.';
+        error instanceof Error ? error.message : 'Gagal menyimpan jurnal activity.';
       res.status(500).json({ error: message });
     }
   });
@@ -440,7 +440,7 @@ async function startServer() {
         res.status(400).json({ error: 'ID jurnal tidak valid.' });
         return;
       }
-      const { moodLabel, energyLevel, note, linkedSongId, entryDate } =
+      const { activityLabel, energyLevel, note, linkedSongId, entryDate } =
         req.body || {};
       let safeEnergy: number | undefined;
       if (energyLevel !== undefined) {
@@ -460,7 +460,7 @@ async function startServer() {
       }
 
       const updated = await updateJournalForUser(req.dbUser!.id, journalId, {
-        moodLabel: typeof moodLabel === 'string' ? moodLabel.trim() : undefined,
+        activityLabel: typeof activityLabel === 'string' ? activityLabel.trim() : undefined,
         energyLevel: safeEnergy,
         note: typeof note === 'string' ? note.trim() : undefined,
         linkedSongId: safeLinkedSongId,
@@ -476,7 +476,7 @@ async function startServer() {
       res.json({ journal: updated });
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : 'Gagal memperbarui jurnal mood.';
+        error instanceof Error ? error.message : 'Gagal memperbarui jurnal activity.';
       res.status(500).json({ error: message });
     }
   });
@@ -496,7 +496,7 @@ async function startServer() {
       res.json({ success: true });
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? error.message : 'Gagal menghapus jurnal mood.';
+        error instanceof Error ? error.message : 'Gagal menghapus jurnal activity.';
       res.status(500).json({ error: message });
     }
   });
@@ -504,13 +504,13 @@ async function startServer() {
   // Gemini AI endpoints
   app.post('/api/ai/recommend', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const { mood } = req.body || {};
-      if (!mood || typeof mood !== 'string' || !mood.trim()) {
+      const { activity } = req.body || {};
+      if (!activity || typeof activity !== 'string' || !activity.trim()) {
         res.status(400).json({ error: 'Masukkan suasana hati atau aktivitas terlebih dahulu.' });
         return;
       }
       const userSongs = await listSongsByUser(req.dbUser!.id);
-      const data = await recommendSongsByMood(mood.trim(), userSongs);
+      const data = await recommendSongsByActivity(activity.trim(), userSongs);
       res.json(data);
     } catch (error: unknown) {
       console.error('AI recommend error:', error);
@@ -553,7 +553,7 @@ async function startServer() {
     requireAuth,
     async (req: AuthRequest, res) => {
       try {
-        const { name, description, moodTag, coverVariant, tracks } = req.body || {};
+        const { name, description, activityTag, coverVariant, tracks } = req.body || {};
         if (!name?.trim() || !Array.isArray(tracks) || tracks.length === 0) {
           res.status(400).json({
             error: 'Nama playlist dan minimal satu lagu wajib tersedia untuk disimpan.',
@@ -568,7 +568,7 @@ async function startServer() {
         const saved = await saveGeneratedPlaylistForUser(req.dbUser!.id, {
           name: name.trim(),
           description: typeof description === 'string' ? description : '',
-          moodTag: typeof moodTag === 'string' ? moodTag : '',
+          activityTag: typeof activityTag === 'string' ? activityTag : '',
           coverVariant: validVariant,
           tracks,
         });
@@ -607,10 +607,10 @@ async function startServer() {
 
   app.post('/api/ai/soundscape', requireAuth, async (req: AuthRequest, res) => {
     try {
-      const { moodOrPrompt, title, artist, genre } = req.body || {};
+      const { activityOrPrompt, title, artist, genre } = req.body || {};
       const promptText =
-        typeof moodOrPrompt === 'string' && moodOrPrompt.trim()
-          ? moodOrPrompt.trim()
+        typeof activityOrPrompt === 'string' && activityOrPrompt.trim()
+          ? activityOrPrompt.trim()
           : title
             ? `Suasana lagu ${title}`
             : '';
@@ -620,8 +620,8 @@ async function startServer() {
         return;
       }
 
-      const blueprint = await composeMoodSoundscape({
-        moodOrPrompt: promptText,
+      const blueprint = await composeActivitySoundscape({
+        activityOrPrompt: promptText,
         title: typeof title === 'string' ? title.trim() : undefined,
         artist: typeof artist === 'string' ? artist.trim() : undefined,
         genre: typeof genre === 'string' ? genre.trim() : undefined,
@@ -680,7 +680,7 @@ async function startServer() {
           found: false,
           previewUrl: null,
           message:
-            'Cuplikan audio resmi 30 detik belum tersedia untuk lagu ini. Gunakan AI Mood Soundscape sebagai alternatif!',
+            'Cuplikan audio resmi 30 detik belum tersedia untuk lagu ini. Gunakan AI Activity Soundscape sebagai alternatif!',
         });
         return;
       }
@@ -754,11 +754,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Nadarasa server running on http://0.0.0.0:${PORT}`);
+    console.log(`Seirama server running on http://0.0.0.0:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start Nadarasa server:', err);
+  console.error('Failed to start Seirama server:', err);
   process.exit(1);
 });

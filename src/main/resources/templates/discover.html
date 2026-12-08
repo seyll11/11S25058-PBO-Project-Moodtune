@@ -19,7 +19,7 @@
         <div class="page-actions">
           <a class="button secondary" th:href="@{/ai}">
             <svg class="icon"><use href="#i-sparkles"/></svg>
-            Explore mood
+            Jelajah aktivitas
           </a>
           <a class="button primary" th:href="@{/audio}">
             <svg class="icon"><use href="#i-headphones"/></svg>
@@ -37,7 +37,7 @@
             <span th:if="${featuredSong.genre != null}" th:text="' · ' + ${featuredSong.genre}"> · Genre</span>
             <span th:if="${featuredSong.releaseYear != null}" th:text="' · ' + ${featuredSong.releaseYear}"> · 2024</span>
           </p>
-          <p class="discover-hero__note" th:if="${featuredSong.moodNote != null}" th:text="${featuredSong.moodNote}">Catatan mood</p>
+          <p class="discover-hero__note" th:if="${featuredSong.activityNote != null}" th:text="${featuredSong.activityNote}">Catatan aktivitas</p>
           <div class="hero-actions">
             <a class="button light" th:href="@{/audio(title=${featuredSong.title},artist=${featuredSong.artist})}">
               <svg class="icon"><use href="#i-play"/></svg>
@@ -51,7 +51,7 @@
         </div>
         <div class="discover-hero__art" aria-hidden="true">
           <img th:src="@{/images/covers/playlist-focus.svg}" alt="">
-          <span class="discover-hero__stamp"><svg class="icon"><use href="#i-disc"/></svg> Nadarasa select</span>
+          <span class="discover-hero__stamp"><svg class="icon"><use href="#i-disc"/></svg> Seirama select</span>
         </div>
       </section>
 
@@ -121,7 +121,7 @@
               <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
                 <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
                 <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-                <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
+                <span class="cover-label" th:text="${playlist.activityTag ?: 'SEIRAMA MIX'}">SEIRAMA MIX</span>
               </a>
               <div class="playlist-info">
                 <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -148,7 +148,7 @@
               </span>
               <span class="history-row__copy">
                 <strong th:text="${play.title}">Judul</strong>
-                <small th:text="${play.artist ?: 'Nadarasa'}">Artis</small>
+                <small th:text="${play.artist ?: 'Seirama'}">Artis</small>
               </span>
               <svg class="icon history-row__play"><use href="#i-play"/></svg>
             </a>
@@ -170,7 +170,7 @@
             <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
               <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
               <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-              <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
+              <span class="cover-label" th:text="${playlist.activityTag ?: 'SEIRAMA MIX'}">SEIRAMA MIX</span>
             </a>
             <div class="playlist-info">
               <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -186,7 +186,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

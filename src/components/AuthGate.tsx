@@ -28,7 +28,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
       <header className="w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-6 py-4">
           <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0">
-            Nadarasa
+            Seirama
           </span>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600 dark:text-zinc-400">
@@ -36,7 +36,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
               href="#fitur-utama"
               className="hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors whitespace-nowrap shrink-0"
             >
-              Kurasi Mood
+              Kurasi Activity
             </a>
             <a
               href="#fitur-utama"
@@ -79,7 +79,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
           <div className="flex flex-col justify-between lg:col-span-6 lg:py-4">
             <div className="space-y-6">
               <p className="text-xs font-medium tracking-wide text-blue-600 dark:text-blue-400">
-                Manajer Playlist &amp; Kurator Musik Berbasis Mood
+                Manajer Playlist &amp; Kurator Musik Berbasis Activity
               </p>
 
               <h1 className="font-display text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-5xl leading-[1.12]">
@@ -151,7 +151,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
                   02. Rekomendasi &amp; Generator
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  Gabungan koleksi pribadi dan saran lagu baru sesuai mood atau aktivitas.
+                  Gabungan koleksi pribadi dan saran lagu baru sesuai activity atau aktivitas.
                 </p>
               </div>
               <div>
@@ -171,7 +171,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
               {!imgFailed ? (
                 <img
                   src={HERO_STUDIO_IMAGE}
-                  alt="Meja studio kurasi musik Nadarasa dengan pemutar piringan hitam dan headphone"
+                  alt="Meja studio kurasi musik Seirama dengan pemutar piringan hitam dan headphone"
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   className="h-full w-full object-cover"

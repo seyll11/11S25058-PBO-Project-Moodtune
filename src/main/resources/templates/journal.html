@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Jurnal Mood')}"></head>
+<head th:replace="~{layout :: head('Jejak Aktivitas')}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('journal')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar('Jurnal mood')}"></div>
+    <div th:replace="~{layout :: topbar('Jejak aktivitas')}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
     <main class="page">
       <section class="page-heading">
         <div>
           <p class="eyebrow">Catat perjalananmu</p>
-          <h1>Jurnal mood</h1>
-          <p class="subheading">Hubungkan suasana hati, energi, dan musik dalam satu catatan yang bisa kamu lihat kembali.</p>
+          <h1>Jejak aktivitas</h1>
+          <p class="subheading">Hubungkan aktivitas, durasi, dan musik dalam satu catatan yang bisa kamu lihat kembali.</p>
         </div>
         <div class="page-actions">
           <a class="button secondary" th:href="@{/insights}">
@@ -23,7 +23,7 @@
           </a>
           <a class="button primary" th:href="@{/journal/new}">
             <svg class="icon"><use href="#i-plus"/></svg>
-            Catat mood
+            Catat aktivitas
           </a>
         </div>
       </section>
@@ -31,7 +31,7 @@
       <section class="empty-state reveal" th:if="${#lists.isEmpty(journals)}">
         <span class="empty-icon"><svg class="icon"><use href="#i-journal"/></svg></span>
         <h2>Belum ada catatan</h2>
-        <p>Mulai jurnal mood pertama dan temukan pola suasana hatimu dari waktu ke waktu.</p>
+        <p>Catat aktivitas pertamamu dan lihat musik apa yang paling sering menemanimu.</p>
         <a class="button primary" th:href="@{/journal/new}">Buat catatan pertama</a>
       </section>
 
@@ -44,7 +44,7 @@
           <div class="journal-content">
             <div class="row-between">
               <div class="journal-tags">
-                <span class="tag mood-tag" th:text="${entry.moodLabel}">Mood</span>
+                <span class="tag activity-tag" th:text="${entry.activityLabel}">Activity</span>
                 <span class="energy">
                   Energi
                   <span class="energy-dots">
@@ -75,7 +75,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

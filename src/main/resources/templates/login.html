@@ -15,15 +15,15 @@
 
 <main class="auth-shell">
   <section class="auth-visual">
-    <a class="sidebar-brand" th:href="@{/}" aria-label="Nadarasa Soundtrack untuk setiap rasa — beranda">
+    <a class="sidebar-brand" th:href="@{/}" aria-label="Seirama Musik seirama dengan aktivitasmu — beranda">
       <span class="brand-mark" aria-hidden="true"><span class="brand-wave"></span></span>
-      <span class="brand-copy">Nadarasa<small>Soundtrack untuk setiap rasa</small></span>
+      <span class="brand-copy">Seirama<small>Musik seirama dengan aktivitasmu</small></span>
     </a>
 
     <div>
       <p class="eyebrow">Selamat datang kembali</p>
-      <h1>Musik yang selalu tahu suasana hatimu.</h1>
-      <p>Masuk untuk melanjutkan playlist, jurnal mood, dan rekomendasi yang sudah menunggumu.</p>
+      <h1>Musik yang selalu seirama dengan harimu.</h1>
+      <p>Masuk untuk melanjutkan playlist, jejak aktivitas, dan rekomendasi yang sudah menunggumu.</p>
       <div class="auth-badges" style="margin-top: 22px;">
         <span class="auth-badge"><svg class="icon"><use href="#i-headphones"/></svg>Pengalaman mendengarkan</span>
         <span class="auth-badge"><svg class="icon"><use href="#i-sparkles"/></svg>Kurasi AI</span>
@@ -31,7 +31,7 @@
       </div>
     </div>
 
-    <p class="eyebrow" style="position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.55);">Nadarasa · Soundtrack untuk setiap rasa</p>
+    <p class="eyebrow" style="position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.55);">Seirama · Musik seirama dengan aktivitasmu</p>
     <span class="auth-art" aria-hidden="true"></span>
   </section>
 
@@ -40,8 +40,8 @@
       <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
       Kembali ke beranda
     </a>
-    <p class="eyebrow">Akun Nadarasa</p>
-    <h2>Masuk ke Nadarasa</h2>
+    <p class="eyebrow">Akun Seirama</p>
+    <h2>Masuk ke Seirama</h2>
     <p class="subheading">Lanjutkan perjalanan musikmu dari tempat terakhir.</p>
 
     <div class="answer-card error-card auth-alert" role="alert" th:if="${param.error}">
@@ -54,7 +54,7 @@
     </div>
     <div class="answer-card auth-alert" role="status" th:if="${param.logout}">
       <strong>Sampai jumpa</strong>
-      <p>Kamu sudah keluar dari Nadarasa. Sesi berikutnya siap saat kamu kembali.</p>
+      <p>Kamu sudah keluar dari Seirama. Sesi berikutnya siap saat kamu kembali.</p>
     </div>
 
     <form method="post" th:action="@{/login}">
@@ -75,7 +75,7 @@
 
     <div class="auth-divider">atau</div>
     <p class="auth-footnote">Belum punya akun? <a class="auth-link" th:href="@{/register}">Daftar gratis</a></p>
-    <p class="auth-footnote">Akses pribadi · Nadarasa</p>
+    <p class="auth-footnote">Akses pribadi · Seirama</p>
   </section>
 </main>
 

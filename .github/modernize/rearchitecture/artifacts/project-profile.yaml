@@ -8,7 +8,7 @@ project:
     data: "Application data"
     .github: "Repository coordination and modernization metadata"
     root: "Maven build and legacy React/TypeScript app entry points"
-  notes: "Small mixed-language repository; requested work is limited to the Java Nadarasa application and must leave the unrelated legacy React/TypeScript app unchanged."
+  notes: "Small mixed-language repository; requested work is limited to the Java Seirama application and must leave the unrelated legacy React/TypeScript app unchanged."
 
 assessment:
   change_type: upgrade

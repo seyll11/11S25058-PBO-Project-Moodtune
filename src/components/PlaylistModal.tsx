@@ -10,7 +10,7 @@ interface PlaylistModalProps {
   onSubmit: (payload: {
     name: string;
     description: string | null;
-    moodTag: string | null;
+    activityTag: string | null;
     coverVariant: CoverVariant;
   }) => Promise<void>;
 }
@@ -29,7 +29,7 @@ export function PlaylistModal({
 }: PlaylistModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [moodTag, setMoodTag] = useState('');
+  const [activityTag, setActivityTag] = useState('');
   const [coverVariant, setCoverVariant] = useState<CoverVariant>('focus');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -39,12 +39,12 @@ export function PlaylistModal({
     if (initialPlaylist) {
       setName(initialPlaylist.name);
       setDescription(initialPlaylist.description || '');
-      setMoodTag(initialPlaylist.moodTag || '');
+      setActivityTag(initialPlaylist.activityTag || '');
       setCoverVariant(initialPlaylist.coverVariant || 'focus');
     } else {
       setName('');
       setDescription('');
-      setMoodTag('');
+      setActivityTag('');
       setCoverVariant('focus');
     }
     setError(null);
@@ -66,7 +66,7 @@ export function PlaylistModal({
       await onSubmit({
         name: name.trim(),
         description: description.trim() || null,
-        moodTag: moodTag.trim() || null,
+        activityTag: activityTag.trim() || null,
         coverVariant,
       });
       onClose();
@@ -134,16 +134,16 @@ export function PlaylistModal({
 
           <div>
             <label
-              htmlFor="playlist-mood"
+              htmlFor="playlist-activity"
               className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
             >
               Suasana / Aktivitas (Opsional)
             </label>
             <input
-              id="playlist-mood"
+              id="playlist-activity"
               type="text"
-              value={moodTag}
-              onChange={(e) => setMoodTag(e.target.value)}
+              value={activityTag}
+              onChange={(e) => setActivityTag(e.target.value)}
               placeholder="Contoh: Tenang & Fokus"
               className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-blue-500"
             />

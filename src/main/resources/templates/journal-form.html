@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head(${journalId != null ? 'Edit Jurnal' : 'Catat Mood'})}"></head>
+<head th:replace="~{layout :: head(${journalId != null ? 'Edit Jejak' : 'Catat Aktivitas'})}"></head>
 <body class="app-body">
 <div class="app-shell">
   <div th:replace="~{layout :: sidebar('journal')}"></div>
 
   <div class="app-main">
-    <div th:replace="~{layout :: topbar(${journalId != null ? 'Edit jurnal' : 'Catat mood'})}"></div>
+    <div th:replace="~{layout :: topbar(${journalId != null ? 'Edit jejak' : 'Catat aktivitas'})}"></div>
     <div th:replace="~{layout :: flash}"></div>
 
     <main class="page page--narrow">
@@ -16,20 +16,20 @@
       </a>
 
       <section class="form-card reveal">
-        <p class="eyebrow">Jurnal mood</p>
-        <h1 th:text="${journalId != null ? 'Edit catatan' : 'Catat suasana hati'}">Catat mood</h1>
-        <p class="subheading">Tulis apa yang kamu rasakan hari ini dan lagu yang menemaninya.</p>
+        <p class="eyebrow">Jejak aktivitas</p>
+        <h1 th:text="${journalId != null ? 'Edit catatan' : 'Catat aktivitas'}">Catat aktivitas</h1>
+        <p class="subheading">Tulis aktivitasmu hari ini dan lagu yang menemaninya.</p>
 
         <form method="post" th:object="${form}" th:action="${journalId != null ? '/journal/' + journalId : '/journal'}">
           <div class="form-grid">
-            <label>Mood saat ini
-              <input type="text" th:field="*{moodLabel}" maxlength="80" placeholder="Tenang, bersemangat, galau..." required>
+            <label>Aktivitas
+              <input type="text" th:field="*{activityLabel}" maxlength="80" placeholder="Belajar, lari pagi, perjalanan..." required>
             </label>
             <label>Tanggal
               <input type="date" name="entryDate" th:value="${form.entryDate != null ? #temporals.format(form.entryDate, 'yyyy-MM-dd') : ''}" required>
             </label>
           </div>
-          <p class="field-error" th:errors="*{moodLabel}"></p>
+          <p class="field-error" th:errors="*{activityLabel}"></p>
           <p class="field-error" th:errors="*{entryDate}"></p>
 
           <label>Energi <span class="muted">(1 rendah — 5 tinggi)</span></label>
@@ -40,7 +40,7 @@
           <p class="field-error" th:errors="*{energyLevel}"></p>
 
           <label>Catatan
-            <textarea th:field="*{note}" maxlength="2000" rows="6" placeholder="Apa yang sedang kamu rasakan? Apa yang terjadi hari ini?" required></textarea>
+            <textarea th:field="*{note}" maxlength="2000" rows="6" placeholder="Apa yang kamu kerjakan? Lagu apa yang cocok menemaninya?" required></textarea>
           </label>
           <p class="field-error" th:errors="*{note}"></p>
 
@@ -63,7 +63,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

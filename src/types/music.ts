@@ -14,7 +14,7 @@ export interface Song {
   artist: string;
   genre: string;
   releaseYear: number;
-  moodNote: string | null;
+  activityNote: string | null;
   createdAt: string;
 }
 
@@ -28,7 +28,7 @@ export interface Playlist {
   userId: number;
   name: string;
   description: string | null;
-  moodTag: string | null;
+  activityTag: string | null;
   coverVariant: CoverVariant;
   trackCount: number;
   createdAt: string;
@@ -49,8 +49,8 @@ export interface RecommendedTrack {
   reason: string;
 }
 
-export interface MoodRecommendationResponse {
-  moodSummary: string;
+export interface ActivityRecommendationResponse {
+  activitySummary: string;
   curationNote: string;
   recommendations: RecommendedTrack[];
 }
@@ -58,7 +58,7 @@ export interface MoodRecommendationResponse {
 export interface GeneratedPlaylistDraft {
   name: string;
   description: string;
-  moodTag: string;
+  activityTag: string;
   coverVariant: CoverVariant;
   tracks: RecommendedTrack[];
 }
@@ -91,7 +91,7 @@ export interface SoundscapeChord {
 
 export interface SoundscapeBlueprint {
   title: string;
-  moodDescription: string;
+  activityDescription: string;
   bpm: number;
   waveform: 'sine' | 'triangle' | 'warm-pad';
   scaleName: string;
@@ -112,21 +112,21 @@ export interface YouTubeSearchResult {
   message?: string;
 }
 
-export interface MoodJournalLinkedSong {
+export interface ActivityJournalLinkedSong {
   id: number;
   title: string;
   artist: string;
   genre: string;
 }
 
-export interface MoodJournalEntry {
+export interface ActivityJournalEntry {
   id: number;
   userId: number;
-  moodLabel: string;
+  activityLabel: string;
   energyLevel: number;
   note: string;
   linkedSongId: number | null;
-  linkedSong: MoodJournalLinkedSong | null;
+  linkedSong: ActivityJournalLinkedSong | null;
   entryDate: string;
   createdAt: string;
   updatedAt: string;
@@ -150,6 +150,6 @@ export interface MusicInsightsSummary {
   genreBreakdown: DistributionStat[];
   decadeBreakdown: DistributionStat[];
   topArtists: DistributionStat[];
-  moodBreakdown: DistributionStat[];
+  activityBreakdown: DistributionStat[];
 }
 

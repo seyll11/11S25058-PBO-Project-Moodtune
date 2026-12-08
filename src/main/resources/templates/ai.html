@@ -14,7 +14,7 @@
         <div>
           <p class="eyebrow">Kurasi cerdas</p>
           <h1>AI Studio</h1>
-          <p>Temukan musik dan susun ide playlist dari suasana hatimu.</p>
+          <p>Temukan musik dan susun ide playlist untuk aktivitasmu.</p>
         </div>
         <span class="ai-badge"><svg class="icon"><use href="#i-sparkles"/></svg>Ditenagai Gemini</span>
       </section>
@@ -23,15 +23,15 @@
         <div class="panel-head" style="margin-bottom: 10px;">
           <div>
             <p class="eyebrow">Mulai cepat</p>
-            <h2>Pilih suasana hati</h2>
+            <h2>Pilih aktivitas</h2>
             <p>Preset ini akan mengisi prompt secara otomatis.</p>
           </div>
         </div>
-        <div class="mood-presets">
-          <a th:each="moodOption : ${moods}" th:href="@{/ai(mood=${moodOption.slug})}"
-             th:classappend="${mood == moodOption.slug} ? ' is-active'">
-            <svg class="icon" style="width: 13px; height: 13px;"><use th:href="${'#i-' + moodOption.icon}"/></svg>
-            <span th:text="${moodOption.label}">Happy</span>
+        <div class="activity-presets">
+          <a th:each="activityOption : ${activities}" th:href="@{/ai(activity=${activityOption.slug})}"
+             th:classappend="${activity == activityOption.slug} ? ' is-active'">
+            <svg class="icon" style="width: 13px; height: 13px;"><use th:href="${'#i-' + activityOption.icon}"/></svg>
+            <span th:text="${activityOption.label}">Happy</span>
           </a>
         </div>
       </section>
@@ -39,11 +39,11 @@
       <section class="ai-grid" style="margin-top: 16px;">
         <article class="ai-card reveal">
           <span class="ai-card-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-          <h2>Rekomendasi mood</h2>
-          <p class="muted">Ceritakan suasana atau aktivitasmu. AI mencari lagu baru yang beragam dan hanya mencampurkan lagu koleksimu bila cocok.</p>
+          <h2>Rekomendasi aktivitas</h2>
+          <p class="muted">Ceritakan aktivitasmu. AI mencari lagu baru yang beragam dan hanya mencampurkan lagu koleksimu bila cocok.</p>
           <form class="ai-request-form" method="post" th:action="@{/ai}">
             <input type="hidden" name="mode" value="recommend">
-            <label>Suasana atau aktivitas
+            <label>Aktivitas
               <textarea name="prompt" rows="4" placeholder="Contoh: ingin fokus bekerja saat hujan..." required th:text="${mode == 'recommend' ? prompt : ''}"></textarea>
             </label>
             <button class="button primary ai-submit-button" type="submit">
@@ -79,10 +79,10 @@
 
         <article class="ai-card reveal">
           <span class="ai-card-icon"><svg class="icon"><use href="#i-headphones"/></svg></span>
-          <h2>Mood soundscape</h2>
-          <p class="muted">Buat komposisi ambient sintetis sesuai mood, langsung diputar di browser tanpa file tambahan.</p>
+          <h2>Soundscape aktivitas</h2>
+          <p class="muted">Buat komposisi ambient sintetis sesuai aktivitas, langsung diputar di browser tanpa file tambahan.</p>
           <form class="ai-request-form" method="post" th:action="@{/ai/soundscape}">
-            <label>Suasana untuk soundscape
+            <label>Aktivitas untuk soundscape
               <textarea name="prompt" rows="4" placeholder="Contoh: hujan sore yang damai..." required></textarea>
             </label>
             <button class="button primary ai-submit-button" type="submit">
@@ -109,9 +109,9 @@
       <section class="answer-card reveal" th:if="${soundscapeBlueprint != null}">
         <div class="row-between">
           <div>
-            <p class="eyebrow">Mood soundscape</p>
+            <p class="eyebrow">Soundscape aktivitas</p>
             <h2 th:text="${soundscapeBlueprint.title}">Soundscape</h2>
-            <p class="muted" th:text="${soundscapeBlueprint.moodDescription}"></p>
+            <p class="muted" th:text="${soundscapeBlueprint.activityDescription}"></p>
           </div>
           <span class="tag" th:text="${soundscapeBlueprint.bpm} + ' BPM'">60 BPM</span>
         </div>
@@ -134,7 +134,7 @@
             <p class="eyebrow">Rancangan playlist</p>
             <h2 th:text="${generatedDraft.name}">Nama playlist</h2>
           </div>
-          <span class="tag" th:text="${generatedDraft.moodTag}">Mood</span>
+          <span class="tag" th:text="${generatedDraft.activityTag}">Activity</span>
         </div>
         <p class="muted" th:text="${generatedDraft.description}">Deskripsi playlist</p>
         <ol class="draft-tracks">
@@ -156,7 +156,7 @@
         <div class="row-between">
           <div>
             <p class="eyebrow">Hasil kurasi</p>
-            <h2>Untuk suasana yang kamu cari</h2>
+            <h2>Untuk aktivitas yang kamu cari</h2>
           </div>
           <span class="ai-badge"><svg class="icon"><use href="#i-sparkles"/></svg>AI</span>
         </div>
@@ -170,7 +170,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

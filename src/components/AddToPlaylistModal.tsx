@@ -133,7 +133,7 @@ export function AddToPlaylistModal({
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                         {pl.trackCount} lagu
-                        {pl.moodTag ? ` · ${pl.moodTag}` : ''}
+                        {pl.activityTag ? ` · ${pl.activityTag}` : ''}
                       </p>
                     </div>
                   </div>

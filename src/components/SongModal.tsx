@@ -11,7 +11,7 @@ interface SongModalProps {
     artist: string;
     genre: string;
     releaseYear: number;
-    moodNote: string | null;
+    activityNote: string | null;
   }) => Promise<void>;
 }
 
@@ -39,7 +39,7 @@ export function SongModal({
   const [releaseYear, setReleaseYear] = useState(
     String(new Date().getFullYear())
   );
-  const [moodNote, setMoodNote] = useState('');
+  const [activityNote, setActivityNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -50,13 +50,13 @@ export function SongModal({
       setArtist(initialSong.artist);
       setGenre(initialSong.genre);
       setReleaseYear(String(initialSong.releaseYear));
-      setMoodNote(initialSong.moodNote || '');
+      setActivityNote(initialSong.activityNote || '');
     } else {
       setTitle('');
       setArtist('');
       setGenre('Indie');
       setReleaseYear(String(new Date().getFullYear()));
-      setMoodNote('');
+      setActivityNote('');
     }
     setError(null);
   }, [open, initialSong]);
@@ -85,7 +85,7 @@ export function SongModal({
         artist: artist.trim(),
         genre: genre.trim(),
         releaseYear: year,
-        moodNote: moodNote.trim() || null,
+        activityNote: activityNote.trim() || null,
       });
       onClose();
     } catch (err) {
@@ -215,16 +215,16 @@ export function SongModal({
 
           <div>
             <label
-              htmlFor="song-mood"
+              htmlFor="song-activity"
               className="block text-sm font-medium text-zinc-800 dark:text-zinc-200"
             >
               Catatan Suasana (Opsional)
             </label>
             <input
-              id="song-mood"
+              id="song-activity"
               type="text"
-              value={moodNote}
-              onChange={(e) => setMoodNote(e.target.value)}
+              value={activityNote}
+              onChange={(e) => setActivityNote(e.target.value)}
               placeholder="Misal: Cocok untuk fokus malam atau santai sore"
               className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-blue-500"
             />

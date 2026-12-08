@@ -14,7 +14,7 @@
         <div>
           <p class="eyebrow">Saved songs</p>
           <h1>Favorites.</h1>
-          <p class="subheading">Lagu yang kamu simpan untuk menemani suasana hati, rapi di satu tempat.</p>
+          <p class="subheading">Lagu yang kamu simpan untuk menemani aktivitasmu, rapi di satu tempat.</p>
         </div>
         <div class="page-actions">
           <a class="button secondary" th:href="@{/discover}">
@@ -31,7 +31,7 @@
       <section class="panel reveal" style="margin-bottom: 16px;">
         <form class="search-bar" method="get" th:action="@{/songs}" role="search">
           <svg class="icon"><use href="#i-search"/></svg>
-          <input type="search" name="q" th:value="${q}" placeholder="Cari judul, artis, genre, atau catatan mood..." aria-label="Cari lagu">
+          <input type="search" name="q" th:value="${q}" placeholder="Cari judul, artis, genre, atau catatan activity..." aria-label="Cari lagu">
           <button class="button small secondary" type="submit">Cari</button>
         </form>
         <div class="row-between" style="margin-top: 14px;">
@@ -58,7 +58,7 @@
         <div class="table-scroll">
           <table>
             <thead>
-            <tr><th>Lagu</th><th>Genre</th><th>Tahun</th><th>Catatan mood</th><th><span class="sr-only">Aksi</span></th></tr>
+            <tr><th>Lagu</th><th>Genre</th><th>Tahun</th><th>Catatan aktivitas</th><th><span class="sr-only">Aksi</span></th></tr>
             </thead>
             <tbody>
             <tr th:each="song : ${songs}">
@@ -73,7 +73,7 @@
               </td>
               <td><span class="tag" th:text="${song.genre}">Genre</span></td>
               <td class="song-row__year" th:text="${song.releaseYear}">2024</td>
-              <td class="song-row__note" th:text="${song.moodNote ?: '—'}">Catatan</td>
+              <td class="song-row__note" th:text="${song.activityNote ?: '—'}">Catatan</td>
               <td class="actions">
                 <a class="button small secondary" th:href="@{/audio(title=${song.title},artist=${song.artist})}" title="Dengarkan lagu">
                   <svg class="icon"><use href="#i-play"/></svg>
@@ -97,7 +97,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Seirama. Musik yang seirama dengan aktivitasmu.</span>
     </footer>
   </div>
 </div>

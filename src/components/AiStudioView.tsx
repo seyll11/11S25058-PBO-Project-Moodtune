@@ -17,7 +17,7 @@ import { useAudioPlayer } from '../context/AudioPlayerContext.tsx';
 import type {
   CoverVariant,
   GeneratedPlaylistDraft,
-  MoodRecommendationResponse,
+  ActivityRecommendationResponse,
   RecommendedTrack,
   Song,
 } from '../types/music.ts';
@@ -25,14 +25,14 @@ import type {
 interface AiStudioViewProps {
   songs: Song[];
   initialTab?: 'recommend' | 'generator';
-  initialMoodPrompt?: string | null;
+  initialActivityPrompt?: string | null;
   onSongSaved: (song: Song) => void;
   onAssignNewTrackToPlaylist: (track: RecommendedTrack) => Promise<void>;
   onExplainTheme: (track: { title: string; artist: string; genre?: string }) => void;
   onPlaylistGeneratedAndSaved: (playlistId: number) => void;
 }
 
-const MOOD_PRESETS = [
+const ACTIVITY_PRESETS = [
   'Mau fokus belajar',
   'Lagi sedih dan butuh teman',
   'Energik untuk lari pagi',
@@ -43,7 +43,7 @@ const MOOD_PRESETS = [
 export function AiStudioView({
   songs,
   initialTab = 'recommend',
-  initialMoodPrompt = null,
+  initialActivityPrompt = null,
   onSongSaved,
   onAssignNewTrackToPlaylist,
   onExplainTheme,
@@ -53,10 +53,10 @@ export function AiStudioView({
   const [mode, setMode] = useState<'recommend' | 'generator'>(initialTab);
 
   // Recommender state
-  const [moodInput, setMoodInput] = useState(initialMoodPrompt || '');
+  const [activityInput, setActivityInput] = useState(initialActivityPrompt || '');
   const [recLoading, setRecLoading] = useState(false);
   const [recError, setRecError] = useState<string | null>(null);
-  const [recResult, setRecResult] = useState<MoodRecommendationResponse | null>(
+  const [recResult, setRecResult] = useState<ActivityRecommendationResponse | null>(
     null
   );
   const [savedKeys, setSavedKeys] = useState<string[]>([]);
@@ -86,18 +86,18 @@ export function AiStudioView({
 
   const handleRunRecommend = async (e?: React.FormEvent, preset?: string) => {
     if (e) e.preventDefault();
-    const targetMood = (preset ?? moodInput).trim();
-    if (!targetMood) return;
-    if (preset) setMoodInput(preset);
+    const targetActivity = (preset ?? activityInput).trim();
+    if (!targetActivity) return;
+    if (preset) setActivityInput(preset);
 
     setRecLoading(true);
     setRecError(null);
     try {
-      const res = await api.recommendByMood(targetMood);
+      const res = await api.recommendByActivity(targetActivity);
       setRecResult(res);
     } catch (err) {
       setRecError(
-        err instanceof Error ? err.message : 'Gagal memuat rekomendasi mood.'
+        err instanceof Error ? err.message : 'Gagal memuat rekomendasi activity.'
       );
     } finally {
       setRecLoading(false);
@@ -105,11 +105,11 @@ export function AiStudioView({
   };
 
   React.useEffect(() => {
-    if (initialMoodPrompt && initialMoodPrompt.trim()) {
+    if (initialActivityPrompt && initialActivityPrompt.trim()) {
       setMode('recommend');
-      void handleRunRecommend(undefined, initialMoodPrompt.trim());
+      void handleRunRecommend(undefined, initialActivityPrompt.trim());
     }
-  }, [initialMoodPrompt]);
+  }, [initialActivityPrompt]);
 
   const handleSaveSingleSong = async (track: RecommendedTrack) => {
     const key = trackKey(track);
@@ -120,7 +120,7 @@ export function AiStudioView({
         artist: track.artist,
         genre: track.genre,
         releaseYear: track.releaseYear,
-        moodNote: track.reason,
+        activityNote: track.reason,
       });
       setSavedKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
       onSongSaved(res.song);
@@ -188,7 +188,7 @@ export function AiStudioView({
               : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50'
           }`}
         >
-          AI Mood Recommender
+          AI Activity Recommender
         </button>
         <button
           type="button"
@@ -221,14 +221,14 @@ export function AiStudioView({
             >
               <input
                 type="text"
-                value={moodInput}
-                onChange={(e) => setMoodInput(e.target.value)}
+                value={activityInput}
+                onChange={(e) => setActivityInput(e.target.value)}
                 placeholder="Misal: lagi sedih, mau fokus belajar, atau road trip senja..."
                 className="flex-1 min-h-[46px] rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
               />
               <button
                 type="submit"
-                disabled={recLoading || !moodInput.trim()}
+                disabled={recLoading || !activityInput.trim()}
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
               >
                 <Sparkles className="h-4 w-4" />
@@ -240,7 +240,7 @@ export function AiStudioView({
               <span className="text-xs text-zinc-500 dark:text-zinc-400 mr-1">
                 Contoh cepat:
               </span>
-              {MOOD_PRESETS.map((preset) => (
+              {ACTIVITY_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
@@ -259,7 +259,7 @@ export function AiStudioView({
                 <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
                 <span>{recError}</span>
               </div>
-              {moodInput.trim() && (
+              {activityInput.trim() && (
                 <button
                   type="button"
                   onClick={() => handleRunRecommend()}
@@ -290,7 +290,7 @@ export function AiStudioView({
               <div className="flex flex-col gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                    Kurasi Suasana · {recResult.moodSummary}
+                    Kurasi Suasana · {recResult.activitySummary}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
                     {recResult.curationNote}
@@ -300,13 +300,13 @@ export function AiStudioView({
                   type="button"
                   onClick={() =>
                     void playSoundscape({
-                      moodOrPrompt: moodInput.trim() || recResult.moodSummary,
+                      activityOrPrompt: activityInput.trim() || recResult.activitySummary,
                     })
                   }
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
                 >
                   <AudioLines className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span>Putar AI Mood Soundscape</span>
+                  <span>Putar AI Activity Soundscape</span>
                 </button>
               </div>
 
@@ -539,9 +539,9 @@ export function AiStudioView({
                       <div className="mt-1 flex gap-2">
                         <input
                           type="text"
-                          value={draft.moodTag}
+                          value={draft.activityTag}
                           onChange={(e) =>
-                            setDraft({ ...draft, moodTag: e.target.value })
+                            setDraft({ ...draft, activityTag: e.target.value })
                           }
                           className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-950 focus:border-blue-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
                         />
