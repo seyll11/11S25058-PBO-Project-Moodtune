@@ -31,7 +31,7 @@
       <section class="hero reveal">
         <div class="hero-copy">
           <p class="eyebrow eyebrow--light">Seirama · irama untuk aktivitas</p>
-          <h1>Musik yang seirama<br>dengan aktivitasmu.</h1>
+          <h2 class="hero-title">Musik yang seirama<br>dengan aktivitasmu.</h2>
           <p>Pilih aktivitas yang sedang kamu jalani, lalu biarkan Seirama menyusun musik yang seirama dengannya.</p>
           <div class="hero-actions">
             <a class="button light" th:href="@{/audio}">
@@ -78,7 +78,7 @@
         <div class="activity-grid">
           <a class="activity-card" th:each="activity : ${activities}" th:classappend="${' activity--' + activity.slug}"
              th:href="@{/ai(activity=${activity.slug})}">
-            <span class="activity-card__icon"><svg class="icon" th:href="${'#i-' + activity.icon}"><use th:href="${'#i-' + activity.icon}"/></svg></span>
+            <span class="activity-card__icon"><svg class="icon"><use th:href="${'#i-' + activity.icon}"/></svg></span>
             <strong th:text="${activity.label}">Happy</strong>
             <small th:text="${activity.tagline}">Cerah dan penuh energi</small>
             <span class="activity-card__arrow"><svg class="icon"><use href="#i-arrow-up-right"/></svg></span>
