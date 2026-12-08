@@ -12,11 +12,11 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # Jalankan sebagai user non-root; folder data untuk database H2 default
-RUN useradd --system --uid 1001 moodtune \
+RUN useradd --system --uid 1001 nadarasa \
     && mkdir -p /app/data \
-    && chown -R moodtune:moodtune /app
-COPY --from=build --chown=moodtune:moodtune /app/target/*.jar app.jar
-USER moodtune
+    && chown -R nadarasa:nadarasa /app
+COPY --from=build --chown=nadarasa:nadarasa /app/target/*.jar app.jar
+USER nadarasa
 
 # Batasi memori supaya muat di paket Render gratis (512 MB)
 ENV JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"

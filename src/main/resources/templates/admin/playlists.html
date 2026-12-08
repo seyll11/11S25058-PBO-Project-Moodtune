@@ -14,7 +14,7 @@
         <div>
           <p class="eyebrow">Kurasi</p>
           <h1>Playlist admin</h1>
-          <p class="subheading">Pantau dan rapikan semua playlist yang tersimpan di MoodTune.</p>
+          <p class="subheading">Pantau dan rapikan semua playlist yang tersimpan di Nadarasa.</p>
         </div>
         <div class="page-actions">
           <a class="button secondary" th:href="@{/admin/music}">
@@ -53,7 +53,7 @@
           <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}" th:attr="aria-label=|Buka ${playlist.name}|">
             <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
             <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-            <span class="cover-label" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</span>
+            <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
           </a>
           <div class="playlist-info">
             <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Playlist</a></h3>
@@ -79,7 +79,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
       <span>Admin control room · Spring Boot</span>
     </footer>
   </div>

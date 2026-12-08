@@ -11,11 +11,11 @@
     <relativePath/>
   </parent>
 
-  <groupId>id.moodtune</groupId>
-  <artifactId>moodtune</artifactId>
+  <groupId>id.nadarasa</groupId>
+  <artifactId>nadarasa</artifactId>
   <version>1.0.0</version>
-  <name>MoodTune</name>
-  <description>Pengelola koleksi musik berbasis mood dengan Spring Boot</description>
+  <name>Nadarasa</name>
+  <description>Nadarasa: teman musik yang menyusun nada sesuai rasa hatimu (Spring Boot)</description>
 
   <properties>
     <java.version>25</java.version>

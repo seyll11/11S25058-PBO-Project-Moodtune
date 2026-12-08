@@ -18,7 +18,7 @@
       <section class="detail-hero">
         <img class="detail-cover" th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="">
         <div>
-          <p class="eyebrow" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</p>
+          <p class="eyebrow" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</p>
           <h1 th:text="${playlist.name}">Playlist</h1>
           <p th:text="${playlist.description ?: 'Kurasi pribadi untuk menemani harimu.'}">Deskripsi</p>
           <div class="detail-meta">
@@ -115,7 +115,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
     </footer>
   </div>
 </div>

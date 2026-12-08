@@ -30,16 +30,16 @@
 
       <section class="hero reveal">
         <div class="hero-copy">
-          <p class="eyebrow eyebrow--light">MoodTune editorial</p>
-          <h1>Musik yang paham<br>suasana hatimu.</h1>
-          <p>Temukan lagu untuk setiap momen, simpan yang kamu suka, dan biarkan MoodTune menemani harimu.</p>
+          <p class="eyebrow eyebrow--light">Nadarasa · nada untuk rasa</p>
+          <h1>Nada yang menemani<br>setiap rasamu.</h1>
+          <p>Pilih rasa yang sedang kamu bawa hari ini, lalu biarkan Nadarasa menyusun nada yang pas untuknya.</p>
           <div class="hero-actions">
             <a class="button light" th:href="@{/audio}">
               <svg class="icon"><use href="#i-play"/></svg>
               Cari musik
             </a>
             <a class="hero-link" th:href="@{/ai}">
-              Jelajahi dengan AI
+              Jelajah Rasa dengan AI
               <svg class="icon"><use href="#i-arrow-up-right"/></svg>
             </a>
           </div>
@@ -71,7 +71,7 @@
           <div>
             <p class="eyebrow">Explore your mood</p>
             <h2>Apa yang kamu rasakan?</h2>
-            <p>Pilih satu mood, biarkan MoodTune menyiapkan soundtrack yang pas.</p>
+            <p>Pilih satu mood, biarkan Nadarasa menyiapkan soundtrack yang pas.</p>
           </div>
           <a class="section-link" th:href="@{/ai}">Buka mood studio <svg class="icon"><use href="#i-arrow-right"/></svg></a>
         </div>
@@ -102,7 +102,7 @@
             </span>
             <div class="recent-meta">
               <strong th:text="${play.title}">Judul lagu</strong>
-              <span th:text="${play.artist ?: 'MoodTune'}">Artis</span>
+              <span th:text="${play.artist ?: 'Nadarasa'}">Artis</span>
               <small><svg class="icon"><use href="#i-clock"/></svg><span th:text="${#temporals.format(play.playedAt, 'dd MMM · HH:mm')}">Hari ini</span></small>
             </div>
             <a class="play-button" th:href="@{/audio(title=${play.title},artist=${play.artist})}" th:attr="aria-label=|Putar ulang ${play.title}|" title="Putar ulang">
@@ -172,7 +172,7 @@
             <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
               <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
               <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-              <span class="cover-label" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</span>
+              <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
             </a>
             <div class="playlist-info">
               <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -197,7 +197,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
     </footer>
   </div>
 </div>

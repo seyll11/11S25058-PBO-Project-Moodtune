@@ -1,27 +1,27 @@
 databases:
-  - name: moodtune-db
+  - name: nadarasa-db
     plan: free
-    databaseName: moodtune
-    user: moodtune
+    databaseName: nadarasa
+    user: nadarasa
 
 services:
   - type: web
-    name: moodtune
+    name: nadarasa
     runtime: docker
     plan: free
     healthCheckPath: /login
     envVars:
-      - key: MOODTUNE_ADMIN_USERNAME
+      - key: NADARASA_ADMIN_USERNAME
         value: admin
-      - key: MOODTUNE_ADMIN_PASSWORD
+      - key: NADARASA_ADMIN_PASSWORD
         value: admin123
-      - key: MOODTUNE_ADMIN_SYNC_PASSWORD
+      - key: NADARASA_ADMIN_SYNC_PASSWORD
         value: "true"
       # Render mengisi connection string PostgreSQL (postgresql://...).
       # DatabaseUrlEnvironmentPostProcessor mengubahnya menjadi URL JDBC.
       - key: DATABASE_URL
         fromDatabase:
-          name: moodtune-db
+          name: nadarasa-db
           property: connectionString
       - key: GEMINI_API_KEY
         sync: false

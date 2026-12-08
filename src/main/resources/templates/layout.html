@@ -3,15 +3,15 @@
 <head th:fragment="head(title)">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F8F7F3">
-  <meta name="description" content="MoodTune menyesuaikan musik, playlist, dan rekomendasi dengan suasana hatimu.">
+  <meta name="theme-color" content="#f2f6f4">
+  <meta name="description" content="Nadarasa menyesuaikan musik, playlist, dan rekomendasi dengan suasana hatimu.">
   <meta name="_csrf" th:content="${_csrf != null} ? ${_csrf.token} : ''">
   <meta name="_csrf_header" th:content="${_csrf != null} ? ${_csrf.headerName} : 'X-CSRF-TOKEN'">
-  <title th:text="${title} + ' · MoodTune'">MoodTune</title>
+  <title th:text="${title} + ' · Nadarasa'">Nadarasa</title>
   <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -61,11 +61,11 @@
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
   </svg>
 
-  <a class="sidebar-brand" th:href="@{/}" aria-label="MoodTune music, in your mood — beranda">
+  <a class="sidebar-brand" th:href="@{/}" aria-label="Nadarasa Soundtrack untuk setiap rasa — beranda">
     <span class="brand-mark" aria-hidden="true">
       <span class="brand-wave"></span>
     </span>
-    <span class="brand-copy">MoodTune<small>music, in your mood</small></span>
+    <span class="brand-copy">Nadarasa<small>Soundtrack untuk setiap rasa</small></span>
   </a>
   <button class="sidebar-close icon-button" type="button" data-sidebar-toggle aria-label="Tutup menu navigasi">
     <svg class="icon"><use href="#i-close"/></svg>
@@ -74,39 +74,39 @@
   <nav class="sidebar-nav">
     <p class="nav-label">Menu</p>
     <a th:href="@{/}" th:classappend="${activeTab == 'home'} ? ' is-active'">
-      <svg class="icon"><use href="#i-home"/></svg><span>Home</span>
+      <svg class="icon"><use href="#i-home"/></svg><span>Beranda</span>
     </a>
     <a th:href="@{/discover}" th:classappend="${activeTab == 'discover'} ? ' is-active'">
       <svg class="icon"><use href="#i-disc"/></svg><span>Discover</span>
     </a>
     <a th:href="@{/ai}" th:classappend="${activeTab == 'ai'} ? ' is-active'">
-      <svg class="icon"><use href="#i-sparkles"/></svg><span>Explore Mood</span><span class="nav-pill">Mood</span>
+      <svg class="icon"><use href="#i-sparkles"/></svg><span>Jelajah Rasa</span><span class="nav-pill">Baru</span>
     </a>
     <a th:href="@{/playlists}" th:classappend="${activeTab == 'playlists'} ? ' is-active'">
-      <svg class="icon"><use href="#i-playlist"/></svg><span>My Playlist</span>
+      <svg class="icon"><use href="#i-playlist"/></svg><span>Koleksi Playlist</span>
     </a>
     <a th:href="@{/songs}" th:classappend="${activeTab == 'songs'} ? ' is-active'">
-      <svg class="icon"><use href="#i-heart"/></svg><span>Favorites</span>
+      <svg class="icon"><use href="#i-heart"/></svg><span>Lagu Tersimpan</span>
     </a>
     <a th:href="@{/recent}" th:classappend="${activeTab == 'recent'} ? ' is-active'">
-      <svg class="icon"><use href="#i-clock"/></svg><span>Recently Played</span>
+      <svg class="icon"><use href="#i-clock"/></svg><span>Baru Diputar</span>
     </a>
     <a th:href="@{/profile}" th:classappend="${activeTab == 'profile'} ? ' is-active'">
-      <svg class="icon"><use href="#i-settings"/></svg><span>Settings</span>
+      <svg class="icon"><use href="#i-settings"/></svg><span>Pengaturan</span>
     </a>
 
-    <p class="nav-label">More</p>
+    <p class="nav-label">Lainnya</p>
     <a th:href="@{/journal}" th:classappend="${activeTab == 'journal'} ? ' is-active'">
-      <svg class="icon"><use href="#i-journal"/></svg><span>Mood journal</span>
+      <svg class="icon"><use href="#i-journal"/></svg><span>Catatan Rasa</span>
     </a>
     <a th:href="@{/insights}" th:classappend="${activeTab == 'insights'} ? ' is-active'">
       <svg class="icon"><use href="#i-chart"/></svg><span>Insights</span>
     </a>
     <a th:href="@{/audio}" th:classappend="${activeTab == 'audio'} ? ' is-active'">
-      <svg class="icon"><use href="#i-headphones"/></svg><span>Listen</span>
+      <svg class="icon"><use href="#i-headphones"/></svg><span>Dengarkan</span>
     </a>
     <a th:href="@{/theme}" th:classappend="${activeTab == 'theme'} ? ' is-active'">
-      <svg class="icon"><use href="#i-music"/></svg><span>Song themes</span>
+      <svg class="icon"><use href="#i-music"/></svg><span>Makna Lagu</span>
     </a>
 
     <th:block th:if="${isAdmin}">
@@ -147,7 +147,7 @@
       </button>
     </form>
     <a class="sidebar-logout-button" th:if="${currentUser == null}" th:href="@{/login}">
-      <svg class="icon"><use href="#i-logout"/></svg><span>Masuk ke MoodTune</span>
+      <svg class="icon"><use href="#i-logout"/></svg><span>Masuk ke Nadarasa</span>
     </a>
   </div>
 </aside>
@@ -157,7 +157,7 @@
     <svg class="icon"><use href="#i-menu"/></svg>
   </button>
   <div class="topbar-heading">
-    <span class="topbar-kicker">MoodTune</span>
+    <span class="topbar-kicker">Nadarasa</span>
     <strong th:text="${title}">Halaman</strong>
   </div>
   <form class="global-search" method="get" th:action="@{/songs}" role="search">
@@ -193,12 +193,12 @@
     </div>
     <div class="flash flash--success" role="status" th:if="${param.registered != null}">
       <svg class="icon"><use href="#i-check"/></svg>
-      <span>Akun berhasil dibuat. Silakan masuk ke MoodTune.</span>
+      <span>Akun berhasil dibuat. Silakan masuk ke Nadarasa.</span>
       <button class="flash-close" type="button" data-flash-close aria-label="Tutup notifikasi"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <div class="flash flash--info" role="status" th:if="${param.logout != null}">
       <svg class="icon"><use href="#i-logout"/></svg>
-      <span>Kamu sudah keluar dari MoodTune.</span>
+      <span>Kamu sudah keluar dari Nadarasa.</span>
       <button class="flash-close" type="button" data-flash-close aria-label="Tutup notifikasi"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
     <div class="flash flash--error" role="alert" th:if="${error != null}">
@@ -209,7 +209,7 @@
   </div>
 </th:block>
 
-<aside id="mini-player" class="mini-player" hidden th:fragment="miniPlayer" aria-label="Mini-player MoodTune">
+<aside id="mini-player" class="mini-player" hidden th:fragment="miniPlayer" aria-label="Mini-player Nadarasa">
   <div class="mini-player-bar">
     <div class="mini-player-track">
       <span class="mini-player-art" id="mini-player-art" aria-hidden="true">

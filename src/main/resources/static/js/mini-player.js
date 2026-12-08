@@ -25,9 +25,9 @@
     return;
   }
 
-  const storageKey = "moodtune.mini-player";
-  const volumeKey = "moodtune.mini-player.volume";
-  const repeatKey = "moodtune.mini-player.repeat";
+  const storageKey = "nadarasa.mini-player";
+  const volumeKey = "nadarasa.mini-player.volume";
+  const repeatKey = "nadarasa.mini-player.repeat";
   const validVideoId = (id) => /^[A-Za-z0-9_-]{11}$/.test(id || "");
   let repeat = false;
   try {
@@ -82,7 +82,7 @@
   };
 
   const setTrack = (trackTitle, trackArtist) => {
-    title.textContent = trackTitle || "MoodTune";
+    title.textContent = trackTitle || "Nadarasa";
     artist.textContent = trackArtist || "";
     status.textContent = "";
     showPlayer();
@@ -94,7 +94,7 @@
     const token = tokenMeta ? tokenMeta.getAttribute("content") : "";
     if (!token) return;
     const data = new URLSearchParams();
-    data.set("title", trackTitle || "MoodTune");
+    data.set("title", trackTitle || "Nadarasa");
     if (trackArtist) data.set("artist", trackArtist);
     data.set("kind", kind || "audio");
     fetch("/api/plays", {

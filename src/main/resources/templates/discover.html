@@ -51,7 +51,7 @@
         </div>
         <div class="discover-hero__art" aria-hidden="true">
           <img th:src="@{/images/covers/playlist-focus.svg}" alt="">
-          <span class="discover-hero__stamp"><svg class="icon"><use href="#i-disc"/></svg> MoodTune select</span>
+          <span class="discover-hero__stamp"><svg class="icon"><use href="#i-disc"/></svg> Nadarasa select</span>
         </div>
       </section>
 
@@ -121,7 +121,7 @@
               <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
                 <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
                 <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-                <span class="cover-label" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</span>
+                <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
               </a>
               <div class="playlist-info">
                 <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -148,7 +148,7 @@
               </span>
               <span class="history-row__copy">
                 <strong th:text="${play.title}">Judul</strong>
-                <small th:text="${play.artist ?: 'MoodTune'}">Artis</small>
+                <small th:text="${play.artist ?: 'Nadarasa'}">Artis</small>
               </span>
               <svg class="icon history-row__play"><use href="#i-play"/></svg>
             </a>
@@ -170,7 +170,7 @@
             <a class="playlist-cover" th:href="@{/playlists/{id}(id=${playlist.id})}">
               <img th:src="@{/images/covers/playlist-{variant}.svg(variant=${playlist.coverVariant})}" alt="" loading="lazy">
               <span class="cover-note"><svg class="icon"><use href="#i-music"/></svg></span>
-              <span class="cover-label" th:text="${playlist.moodTag ?: 'MOODTUNE MIX'}">MOODTUNE MIX</span>
+              <span class="cover-label" th:text="${playlist.moodTag ?: 'NADARASA MIX'}">NADARASA MIX</span>
             </a>
             <div class="playlist-info">
               <h3><a th:href="@{/playlists/{id}(id=${playlist.id})}" th:text="${playlist.name}">Nama playlist</a></h3>
@@ -186,7 +186,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
     </footer>
   </div>
 </div>

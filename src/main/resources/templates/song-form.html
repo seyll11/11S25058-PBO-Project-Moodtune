@@ -18,7 +18,7 @@
       <section class="form-card reveal">
         <p class="eyebrow">Koleksi musik</p>
         <h1 th:text="${songId != null ? 'Edit lagu' : 'Tambah lagu'}">Tambah lagu</h1>
-        <p class="subheading">Simpan detail lagu agar MoodTune bisa merekomendasikannya di momen yang tepat.</p>
+        <p class="subheading">Simpan detail lagu agar Nadarasa bisa merekomendasikannya di momen yang tepat.</p>
 
         <form method="post" th:object="${form}" th:action="${songId != null ? '/songs/' + songId : '/songs'}">
           <label>Judul lagu
@@ -59,7 +59,7 @@
     </main>
 
     <footer class="app-footer">
-      <span>© <span th:text="${currentYear}">2026</span> MoodTune. Musik yang mengerti suasana hatimu.</span>
+      <span>© <span th:text="${currentYear}">2026</span> Nadarasa. Musik yang mengerti suasana hatimu.</span>
     </footer>
   </div>
 </div>

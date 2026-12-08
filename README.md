@@ -1,6 +1,8 @@
-# MoodTune
+# Nadarasa
 
-MoodTune adalah platform musik yang menyesuaikan koleksi, playlist, dan rekomendasi dengan suasana hati. Versi ini adalah aplikasi Java **Spring Boot + Spring MVC + Thymeleaf + Spring Data JPA** dengan antarmuka editorial modern bertema hangat yang responsif, akun pengguna nyata, dan dashboard administrator.
+**Nadarasa** (*nada* + *rasa*) adalah teman musik yang menyusun nada sesuai rasa hatimu. Aplikasi ini berbasis Java **Spring Boot + Spring MVC + Thymeleaf + Spring Data JPA** dengan antarmuka bernuansa teal laut dan kuning kunyit, akun pengguna nyata, dan dashboard administrator.
+
+> Tagline: *Soundtrack untuk setiap rasa.*
 
 ## Teknologi
 
@@ -19,9 +21,9 @@ Login hanya memakai **username** dan **password**. Akun yang bisa masuk adalah a
 - **Admin bawaan:** `admin` / `admin123`
 - Pengguna lain harus mendaftar melalui halaman **Daftar** terlebih dahulu.
 
-Nilai admin bawaan dapat diganti lewat environment variable `MOODTUNE_ADMIN_USERNAME` dan `MOODTUNE_ADMIN_PASSWORD`. Password selalu di-hash dengan BCrypt; tidak ada password plaintext di source code.
+Nilai admin bawaan dapat diganti lewat environment variable `NADARASA_ADMIN_USERNAME` dan `NADARASA_ADMIN_PASSWORD`. Password selalu di-hash dengan BCrypt; tidak ada password plaintext di source code.
 
-Dengan `MOODTUNE_ADMIN_SYNC_PASSWORD=true` (default), password admin yang sudah ada di database akan diselaraskan dengan nilai konfigurasi setiap aplikasi mulai. Ini memastikan akun `admin/admin123` selalu bisa dipakai untuk penilaian, meskipun database sudah berisi admin dari versi sebelumnya. Set nilainya ke `false` jika kamu ingin mengganti password admin lewat UI dan tidak ingin di-reset saat restart.
+Dengan `NADARASA_ADMIN_SYNC_PASSWORD=true` (default), password admin yang sudah ada di database akan diselaraskan dengan nilai konfigurasi setiap aplikasi mulai. Ini memastikan akun `admin/admin123` selalu bisa dipakai untuk penilaian, meskipun database sudah berisi admin dari versi sebelumnya. Set nilainya ke `false` jika kamu ingin mengganti password admin lewat UI dan tidak ingin di-reset saat restart.
 
 ## Menjalankan secara lokal
 
@@ -40,16 +42,16 @@ Jika ingin mengganti password admin sejak awal:
 PowerShell:
 
 ```powershell
-$env:MOODTUNE_ADMIN_USERNAME = "admin"
-$env:MOODTUNE_ADMIN_PASSWORD = "ganti-dengan-password-kuat"
+$env:NADARASA_ADMIN_USERNAME = "admin"
+$env:NADARASA_ADMIN_PASSWORD = "ganti-dengan-password-kuat"
 mvn spring-boot:run
 ```
 
 Command Prompt:
 
 ```bat
-set MOODTUNE_ADMIN_USERNAME=admin
-set MOODTUNE_ADMIN_PASSWORD=ganti-dengan-password-kuat
+set NADARASA_ADMIN_USERNAME=admin
+set NADARASA_ADMIN_PASSWORD=ganti-dengan-password-kuat
 mvn spring-boot:run
 ```
 
@@ -69,7 +71,7 @@ Pengguna lain dapat membuat akun sendiri melalui halaman **Daftar**. Setelah mas
 - AI Studio untuk rekomendasi lagu, rancangan playlist, tema lagu, dan soundscape ambient.
 - Pemutar mini dengan progres, seek, volume, mute, maju/mundur 10 detik, ulangi lagu, mode audio dan video YouTube, serta pemulihan sesi.
 - Halaman Dengarkan dengan pratinjau iTunes dan fallback video YouTube.
-- Palet hangat `#F8F7F3` dengan aksen coral dan ungu, tipografi Inter/Manrope, animasi halus, micro-interaction, serta layout desktop/tablet/mobile.
+- Palet teal laut `#0F9B8E` dengan aksen kunyit `#E8A23A`, sidebar gelap, tipografi Fraunces + Plus Jakarta Sans, animasi halus, micro-interaction, serta layout desktop/tablet/mobile.
 
 ### Akun dan keamanan
 - Registrasi, login, logout, profil, dan ganti password.
@@ -86,7 +88,7 @@ Pengguna lain dapat membuat akun sendiri melalui halaman **Daftar**. Setelah mas
 
 ## Database dan penyebab akun tidak bisa login setelah restart
 
-Default lokal memakai **H2 file** di `./data/moodtune`, sehingga tidak perlu konfigurasi tambahan. Skema dibuat/diperbarui otomatis (`spring.jpa.hibernate.ddl-auto=update`).
+Default lokal memakai **H2 file** di `./data/nadarasa`, sehingga tidak perlu konfigurasi tambahan. Skema dibuat/diperbarui otomatis (`spring.jpa.hibernate.ddl-auto=update`).
 
 Namun, H2 file **tidak cocok untuk deployment** seperti Render free tier karena penyimpanan container bersifat sementara. Saat aplikasi di-restart/redeploy, file H2 hilang, sehingga akun yang sudah didaftarkan ikut hilang. Admin dibuat ulang oleh bootstrap, tetapi akun pengguna biasa tidak. Itulah penyebab akun hasil registrasi tidak bisa login lagi setelah aplikasi ditutup dan dibuka kembali.
 
@@ -95,13 +97,13 @@ Solusinya: gunakan **PostgreSQL** yang persisten. Set `DATABASE_URL` ke database
 ### PostgreSQL (direkomendasikan)
 
 ```properties
-DATABASE_URL=postgresql://user:password@host:5432/moodtune
+DATABASE_URL=postgresql://user:password@host:5432/nadarasa
 ```
 
 atau langsung format JDBC:
 
 ```properties
-DATABASE_URL=jdbc:postgresql://host:5432/moodtune
+DATABASE_URL=jdbc:postgresql://host:5432/nadarasa
 DATABASE_USERNAME=user
 DATABASE_PASSWORD=password
 ```
@@ -117,24 +119,24 @@ Catatan penting:
 ### MySQL (opsional)
 
 ```properties
-DATABASE_URL=jdbc:mysql://localhost:3306/moodtune?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-DATABASE_USERNAME=moodtune
+DATABASE_URL=jdbc:mysql://localhost:3306/nadarasa?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+DATABASE_USERNAME=nadarasa
 DATABASE_PASSWORD=password-database
 ```
 
 Buat database terlebih dahulu:
 
 ```sql
-CREATE DATABASE moodtune CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE nadarasa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 ## Environment variable
 
 | Variabel | Wajib | Keterangan |
 |---|---|---|
-| `MOODTUNE_ADMIN_USERNAME` | Tidak (default `admin`) | Username akun admin awal. |
-| `MOODTUNE_ADMIN_PASSWORD` | Tidak (default `admin123`) | Password admin, di-hash BCrypt saat bootstrap. Ganti untuk pemakaian nyata. |
-| `MOODTUNE_ADMIN_SYNC_PASSWORD` | Tidak (default `true`) | Selaraskan password admin yang sudah ada dengan nilai konfigurasi setiap start. |
+| `NADARASA_ADMIN_USERNAME` | Tidak (default `admin`) | Username akun admin awal. |
+| `NADARASA_ADMIN_PASSWORD` | Tidak (default `admin123`) | Password admin, di-hash BCrypt saat bootstrap. Ganti untuk pemakaian nyata. |
+| `NADARASA_ADMIN_SYNC_PASSWORD` | Tidak (default `true`) | Selaraskan password admin yang sudah ada dengan nilai konfigurasi setiap start. |
 | `DATABASE_URL` | Tidak (default H2) | URL JDBC atau connection string `postgresql://` / `mysql://`. |
 | `DATABASE_USERNAME` / `DATABASE_PASSWORD` | Tidak | Kredensial database eksternal (opsional jika sudah ada di URL). |
 | `SPRING_DATASOURCE_URL/USERNAME/PASSWORD` | Tidak | Alternatif standar Spring Boot. |
@@ -152,7 +154,7 @@ Contoh file environment tersedia di `.env.example`. Jangan commit password atau 
 ```bash
 mvn -B test
 mvn -B -DskipTests package
-java -jar target/moodtune-1.0.0.jar
+java -jar target/nadarasa-1.0.0.jar
 ```
 
 Test integrasi mencakup registrasi, login berbasis database, pembatasan akses admin, profil, ganti password, pencatatan pemutaran, dan render seluruh halaman admin.
@@ -160,13 +162,13 @@ Test integrasi mencakup registrasi, login berbasis database, pembatasan akses ad
 ## Docker
 
 ```bash
-docker build -t moodtune .
+docker build -t nadarasa .
 docker run --rm -p 8090:8090 \
-  -e MOODTUNE_ADMIN_USERNAME=admin \
-  -e MOODTUNE_ADMIN_PASSWORD=admin123 \
-  -e DATABASE_URL=postgresql://user:password@host:5432/moodtune \
+  -e NADARASA_ADMIN_USERNAME=admin \
+  -e NADARASA_ADMIN_PASSWORD=admin123 \
+  -e DATABASE_URL=postgresql://user:password@host:5432/nadarasa \
   -e GEMINI_API_KEY=opsional \
-  moodtune
+  nadarasa
 ```
 
 `Dockerfile` menggunakan multi-stage build Maven + JRE dan membatasi memori agar nyaman di paket kecil. `render.yaml` menyediakan contoh deployment Render dengan PostgreSQL yang terhubung otomatis.
@@ -174,7 +176,7 @@ docker run --rm -p 8090:8090 \
 ## Struktur arsitektur
 
 ```text
-src/main/java/id/moodtune/
+src/main/java/id/nadarasa/
   model/                 model domain (UserAccount, Song, Playlist, MoodJournal, PlayEvent)
   domain/port/           port persistence (repository pattern)
   domain/exception/      exception domain
@@ -188,7 +190,7 @@ src/main/java/id/moodtune/
   web/form/              form + validasi
 src/main/resources/
   templates/             Thymeleaf (layout, halaman pengguna, admin/)
-  static/css/style.css   design system editorial hangat dan responsive
+  static/css/style.css   design system Nadarasa (teal–kunyit) yang responsif
   static/js/             app.js, mini-player.js, ai-loading.js, soundscape.js
   static/images/         favicon dan cover SVG lokal
 ```
@@ -199,5 +201,5 @@ Pemisahan mengikuti MVC + service layer + repository/port-adapter. Model domain 
 
 - File React/Express di root (`server.ts`, `index.html`, `package.json`, dll.) adalah versi lama dan **tidak** dipakai oleh build Maven. Aplikasi yang dijalankan adalah proyek Spring Boot di `src/` dan `pom.xml`.
 - Data H2 berada di `data/` dan diabaikan Git. Hapus folder tersebut untuk memulai database bersih.
-- Password admin bawaan `admin123` disediakan untuk memudahkan penilaian. Untuk pemakaian nyata, ganti lewat `MOODTUNE_ADMIN_PASSWORD`.
+- Password admin bawaan `admin123` disediakan untuk memudahkan penilaian. Untuk pemakaian nyata, ganti lewat `NADARASA_ADMIN_PASSWORD`.
 - AI Studio membutuhkan koneksi internet dan `GEMINI_API_KEY`. Fitur inti tidak bergantung pada AI.

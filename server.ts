@@ -754,11 +754,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`MoodTune server running on http://0.0.0.0:${PORT}`);
+    console.log(`Nadarasa server running on http://0.0.0.0:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start MoodTune server:', err);
+  console.error('Failed to start Nadarasa server:', err);
   process.exit(1);
 });

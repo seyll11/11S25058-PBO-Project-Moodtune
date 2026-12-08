@@ -185,7 +185,7 @@ Gunakan Bahasa Indonesia yang natural, hangat, dan ringkas.`,
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah kurator musik editorial MoodTune. Selalu rekomendasikan lagu nyata yang benar-benar ada (bukan lagu fiktif). Jelaskan alasan kecocokan suasana hati tiap lagu dalam 1 kalimat ringkas berbahasa Indonesia.',
+          'Anda adalah kurator musik editorial Nadarasa. Selalu rekomendasikan lagu nyata yang benar-benar ada (bukan lagu fiktif). Jelaskan alasan kecocokan suasana hati tiap lagu dalam 1 kalimat ringkas berbahasa Indonesia.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -291,7 +291,7 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah kurator playlist MoodTune. Buat judul playlist yang puitis namun jelas, deskripsi editorial singkat, dan susunan lagu nyata yang kohesif dalam Bahasa Indonesia.',
+          'Anda adalah kurator playlist Nadarasa. Buat judul playlist yang puitis namun jelas, deskripsi editorial singkat, dan susunan lagu nyata yang kohesif dalam Bahasa Indonesia.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -354,7 +354,7 @@ Pilih juga coverVariant yang paling mewakili suasana: "focus" (tenang/fokus/mini
 
   return {
     name: parsed.name || `Playlist: ${themePrompt}`,
-    description: parsed.description || 'Playlist kurasi otomatis oleh MoodTune AI.',
+    description: parsed.description || 'Playlist kurasi otomatis oleh Nadarasa AI.',
     moodTag: parsed.moodTag || themePrompt,
     coverVariant: variant,
     tracks: (parsed.tracks || []).map((item) => {
@@ -390,7 +390,7 @@ Catatan penting: Jangan menyalin atau menuliskan lirik lagu berhak cipta secara 
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah analis musik dan kurator lirik MoodTune. Berikan penjelasan makna dan tema lagu secara umum, informatif, empatik, tanpa mereproduksi teks lirik berhak cipta.',
+          'Anda adalah analis musik dan kurator lirik Nadarasa. Berikan penjelasan makna dan tema lagu secara umum, informatif, empatik, tanpa mereproduksi teks lirik berhak cipta.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -482,7 +482,7 @@ Aturan musikalisasi:
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda adalah komposer musik digital MoodTune. Hasilkan aransemen progresi 4 akor dengan frekuensi Hz yang akurat secara teori musik agar terdengar harmonis dan menenangkan saat dimainkan oleh synthesizer Web Audio.',
+          'Anda adalah komposer musik digital Nadarasa. Hasilkan aransemen progresi 4 akor dengan frekuensi Hz yang akurat secara teori musik agar terdengar harmonis dan menenangkan saat dimainkan oleh synthesizer Web Audio.',
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,

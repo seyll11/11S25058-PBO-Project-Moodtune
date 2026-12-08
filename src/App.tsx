@@ -38,7 +38,7 @@ import type {
 
 type WorkspaceTab = 'songs' | 'playlists' | 'ai' | 'theme' | 'insights';
 
-function MoodTuneAppShell({
+function NadarasaAppShell({
   isDark,
   onToggleTheme,
 }: {
@@ -132,7 +132,7 @@ function MoodTuneAppShell({
         <div className="flex flex-col items-center gap-3">
           <Disc3 className="h-8 w-8 animate-spin text-blue-600" />
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Menyiapkan studio MoodTune...
+            Menyiapkan studio Nadarasa...
           </p>
         </div>
       </div>
@@ -302,7 +302,7 @@ function MoodTuneAppShell({
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex h-16 items-center px-6 border-b border-zinc-200 dark:border-zinc-800">
           <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap">
-            MoodTune
+            Nadarasa
           </span>
         </div>
 
@@ -358,7 +358,7 @@ function MoodTuneAppShell({
           <div className="mx-auto flex h-[52px] lg:h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 min-w-0">
               <span className="font-display text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50 lg:hidden whitespace-nowrap">
-                MoodTune
+                Nadarasa
               </span>
               <span className="text-zinc-300 dark:text-zinc-700 lg:hidden">/</span>
               <h1 className="font-display text-sm sm:text-base lg:text-lg font-bold text-zinc-950 dark:text-zinc-50 truncate">
@@ -639,7 +639,7 @@ export default function App() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('moodtune-theme');
+    const saved = window.localStorage.getItem('nadarasa-theme');
     if (saved === 'dark') {
       setIsDark(true);
       document.documentElement.classList.add('dark');
@@ -652,7 +652,7 @@ export default function App() {
     setIsDark((prev) => {
       const next = !prev;
       document.documentElement.classList.toggle('dark', next);
-      window.localStorage.setItem('moodtune-theme', next ? 'dark' : 'light');
+      window.localStorage.setItem('nadarasa-theme', next ? 'dark' : 'light');
       return next;
     });
   };
@@ -660,7 +660,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AudioPlayerProvider>
-        <MoodTuneAppShell isDark={isDark} onToggleTheme={toggleTheme} />
+        <NadarasaAppShell isDark={isDark} onToggleTheme={toggleTheme} />
       </AudioPlayerProvider>
     </AuthProvider>
   );

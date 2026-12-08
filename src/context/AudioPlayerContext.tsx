@@ -826,7 +826,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
             }
           : {
               title: options.moodOrPrompt,
-              artist: 'MoodTune AI Soundscape',
+              artist: 'Nadarasa AI Soundscape',
             }
       );
       setIsLoading(true);

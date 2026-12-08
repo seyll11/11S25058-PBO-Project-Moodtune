@@ -28,7 +28,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
       <header className="w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-6 py-4">
           <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 whitespace-nowrap shrink-0">
-            MoodTune
+            Nadarasa
           </span>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600 dark:text-zinc-400">
@@ -171,7 +171,7 @@ export function AuthGate({ isDark, onToggleTheme }: AuthGateProps) {
               {!imgFailed ? (
                 <img
                   src={HERO_STUDIO_IMAGE}
-                  alt="Meja studio kurasi musik MoodTune dengan pemutar piringan hitam dan headphone"
+                  alt="Meja studio kurasi musik Nadarasa dengan pemutar piringan hitam dan headphone"
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   className="h-full w-full object-cover"
