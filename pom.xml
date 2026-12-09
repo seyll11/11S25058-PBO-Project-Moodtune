@@ -13,7 +13,7 @@
 
   <groupId>id.seirama</groupId>
   <artifactId>seirama</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.0-SNAPSHOT</version>
   <name>Seirama</name>
   <description>Seirama: teman musik yang menyusun nada sesuai rasa hatimu (Spring Boot)</description>
 
@@ -22,6 +22,8 @@
          Server deploy yang hanya punya JDK 17 tidak akan gagal compile. -->
     <java.version>17</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Build Jenkins memakai JDK 25; JaCoCo < 0.8.14 tidak bisa membaca class file Java 25. -->
+    <jacoco.version>0.8.14</jacoco.version>
   </properties>
 
   <dependencies>
@@ -106,14 +108,12 @@
     </plugins>
   </build>
 
-  <!-- Profil yang dipanggil deployer Delcom: mvn clean package -DskipTests -Pproduction.
-       Tanpa profil ini Maven hanya memberi warning, tapi dibuat eksplisit supaya aman. -->
+  <!-- Profil yang dipanggil Jenkins (./mvnw verify -Pproduction) dan deployer Delcom
+       (mvn package -DskipTests -Pproduction). Sengaja tanpa pengaturan tambahan:
+       test TIDAK boleh dilewati di sini, karena Jenkins butuh laporan JaCoCo untuk SonarQube. -->
   <profiles>
     <profile>
       <id>production</id>
-      <properties>
-        <skipTests>true</skipTests>
-      </properties>
     </profile>
   </profiles>
 </project>
