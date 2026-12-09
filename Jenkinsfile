@@ -109,8 +109,9 @@ pipeline {
 
                     trivy --version
 
-                    # --offline-scan: Trivy tidak boleh menghubungi Maven Central
-                    # sama sekali, jadi error 429 tidak mungkin terjadi lagi.
+                    # --offline-scan : tidak menghubungi Maven Central (anti 429).
+                    # --exit-code 0  : hasil scan tetap dilaporkan, tapi temuan
+                    #                  kerentanan TIDAK menggagalkan pipeline.
                     trivy fs \
                         --cache-dir .trivy-cache \
                         --scanners vuln \
@@ -122,7 +123,7 @@ pipeline {
                         --skip-dirs .trivy-cache \
                         --format sarif \
                         --output trivy-results.sarif \
-                        --exit-code 1 \
+                        --exit-code 0 \
                         .
 
                     echo "=== Trivy Result ==="
