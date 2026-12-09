@@ -1,5 +1,5 @@
 # ---- Build stage ----
-FROM maven:3-eclipse-temurin-25 AS build
+FROM maven:3-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
@@ -8,7 +8,7 @@ COPY src/main ./src/main
 RUN mvn -q -B -DskipTests package
 
 # ---- Run stage ----
-FROM eclipse-temurin:25-jre
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Jalankan sebagai user non-root; folder data untuk database H2 default

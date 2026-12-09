@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deskripsi Proyek — Seirama (Moodtune)</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; line-height: 1.6; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1e293b; }
+    h1 { color: #0f766e; }
+    h2 { color: #115e59; border-bottom: 2px solid #ccfbf1; padding-bottom: .25rem; }
+    code { background: #f1f5f9; padding: .15rem .35rem; border-radius: 4px; font-size: .95em; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    .note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: .75rem 1rem; margin: 1rem 0; }
+    ul { margin-top: .25rem; }
+  </style>
+</head>
+<body>
+  <h1>Deskripsi Proyek — Seirama (Moodtune)</h1>
+  <p><strong>Seirama</strong> (<em>se-irama</em>: sejalan dengan irama) adalah aplikasi web musik berbasis <strong>Java Spring Boot</strong> untuk mengelola koleksi lagu, playlist, dan aktivitas musik (belajar, olahraga, perjalanan, memasak, tidur, berkumpul). Dibangun dengan <strong>Spring MVC + Thymeleaf + Spring Data JPA + Spring Security</strong>.</p>
+
+  <h2>Teknologi</h2>
+  <ul>
+    <li>Java <strong>21 (LTS)</strong>, Spring Boot 3.5.x</li>
+    <li>Spring Web, Thymeleaf, Spring Security, Spring Data JPA (Hibernate)</li>
+    <li>Database: H2 (default lokal), PostgreSQL/MySQL (opsional)</li>
+    <li>Build: Maven</li>
+    <li>Opsional: Gemini API, YouTube Data API</li>
+  </ul>
+
+  <h2>Fitur Utama</h2>
+  <ul>
+    <li>Registrasi/login (username + password), profil, ganti password; role <code>USER</code> dan <code>ADMIN</code>.</li>
+    <li>Manajemen lagu dan playlist (CRUD sesuai modul aplikasi).</li>
+    <li>Area admin <code>/admin/**</code> untuk pengelolaan data (sesuai implementasi).</li>
+    <li>Password disimpan dengan <strong>BCrypt</strong>.</li>
+  </ul>
+
+  <h2>Cara Menjalankan (Lokal)</h2>
+  <pre><code>mvn spring-boot:run</code></pre>
+  <p>Buka: <code>http://localhost:8090</code></p>
+  <p>Admin demo (default): <code>admin</code> / <code>admin123</code> (dapat diubah lewat environment variable <code>SEIRAMA_ADMIN_USERNAME</code>, <code>SEIRAMA_ADMIN_PASSWORD</code>).</p>
+
+  <h2>Build &amp; Test</h2>
+  <pre><code>mvn -B test
+mvn -B -DskipTests package
+java -jar target/seirama-1.0.0.jar</code></pre>
+
+  <h2>Catatan Penting</h2>
+  <div class="note">
+    Aplikasi yang dinilai adalah <strong>Spring Boot</strong> (Maven, <code>pom.xml</code>, <code>src/main/java</code>). File Node/React lama di root (<code>server.ts</code>, <code>vite.config.ts</code>, dsb.) tidak digunakan oleh build Maven.
+  </div>
+  <p>Untuk deployment, lihat <code>README.md</code>, <code>Dockerfile</code>, dan <code>render.yaml</code>.</p>
+</body>
+</html>

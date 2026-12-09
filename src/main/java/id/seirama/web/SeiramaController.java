@@ -20,7 +20,6 @@ import id.seirama.web.form.JournalForm;
 import id.seirama.web.form.PlaylistForm;
 import id.seirama.web.form.SongForm;
 import jakarta.validation.Valid;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -71,7 +70,7 @@ public class SeiramaController {
                         .thenComparing(Playlist::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(4)
                 .toList();
-        List<PlayEvent> recent = !isAuthenticated(authentication)
+        List<PlayEvent> recent = authentication == null || !authentication.isAuthenticated()
                 ? List.of() : history.recent(authentication.getName(), 6);
 
         model.addAttribute("songs", songs);
@@ -113,7 +112,7 @@ public class SeiramaController {
                         .thenComparing(Playlist::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(4)
                 .toList();
-        List<PlayEvent> recent = !isAuthenticated(authentication)
+        List<PlayEvent> recent = authentication == null || !authentication.isAuthenticated()
                 ? List.of() : history.recent(authentication.getName(), 5);
 
         model.addAttribute("songs", songs);
@@ -553,11 +552,6 @@ public class SeiramaController {
             case "berkumpul", "nongkrong", "gathering" -> Activity.GATHERING;
             default -> Activity.fromSlug(value).orElse(recommendations.resolveActivity(value).orElse(null));
         };
-    }
-
-    private boolean isAuthenticated(Authentication authentication) {
-        return authentication != null && authentication.isAuthenticated()
-                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     private boolean contains(String value, String needle) {

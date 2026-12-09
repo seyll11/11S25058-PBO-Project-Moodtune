@@ -8,7 +8,7 @@ Seirama **bukan** aplikasi pelacak suasana hati. Pengguna tidak diminta menilai 
 
 ## Teknologi
 
-- Java 25 (Spring Boot 3.5.x)
+- Java 21 (Spring Boot 3.5.x)
 - Spring MVC, Thymeleaf, Spring Security
 - Spring Data JPA / Hibernate
 - Maven
@@ -29,7 +29,7 @@ Dengan `SEIRAMA_ADMIN_SYNC_PASSWORD=true` (default), password admin yang sudah a
 
 ## Menjalankan secara lokal
 
-Prasyarat: **JDK 25+** dan **Maven 3.9+**.
+Prasyarat: **JDK 21+** (disarankan JDK 21 LTS) dan **Maven 3.9+**.
 
 Cara tercepat (memakai H2 file dan admin bawaan `admin/admin123`):
 
