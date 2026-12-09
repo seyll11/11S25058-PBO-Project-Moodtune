@@ -33,6 +33,7 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
                 environment.getProperty("DATABASE_URL"),
                 environment.getProperty("SPRING_DATASOURCE_URL"));
         if (raw == null) {
+            applyDelcomVariables(environment);
             return;
         }
 
@@ -79,6 +80,57 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
 
         environment.getPropertySources().addFirst(new MapPropertySource(PROPERTY_SOURCE, properties));
         LOG.info("DATABASE_URL cloud diubah otomatis menjadi JDBC (" + driver + ").");
+    }
+
+    /**
+     * Delcom menyediakan DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+     * (bukan DATABASE_URL). Bila variabel itu ada, susun URL JDBC-nya di sini.
+     * Host pgbouncer memakai prepareThreshold=0 agar tidak bentrok dengan prepared statement.
+     */
+    private void applyDelcomVariables(ConfigurableEnvironment environment) {
+        String host = clean(environment.getProperty("DB_HOST"));
+        String database = clean(environment.getProperty("DB_DATABASE"));
+        if (host == null || database == null) {
+            return;
+        }
+        String connection = clean(environment.getProperty("DB_CONNECTION"));
+        boolean mysql = connection != null
+                && (connection.equalsIgnoreCase("mysql") || connection.equalsIgnoreCase("mariadb"));
+        String port = clean(environment.getProperty("DB_PORT"));
+        if (port == null) {
+            port = mysql ? "3306" : "5432";
+        }
+
+        String url = mysql
+                ? "jdbc:mysql://" + host + ":" + port + "/" + database
+                    + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+                : "jdbc:postgresql://" + host + ":" + port + "/" + database + "?prepareThreshold=0";
+
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("spring.datasource.url", url);
+        String username = clean(environment.getProperty("DB_USERNAME"));
+        String password = clean(environment.getProperty("DB_PASSWORD"));
+        if (username != null) {
+            properties.put("spring.datasource.username", username);
+        }
+        if (password != null) {
+            properties.put("spring.datasource.password", password);
+        }
+        environment.getPropertySources().addFirst(new MapPropertySource(PROPERTY_SOURCE, properties));
+        LOG.info("Variabel DB_* (Delcom) dipakai untuk koneksi database " + (mysql ? "MySQL" : "PostgreSQL") + ".");
+    }
+
+    /** Buang spasi dan tanda kutip pembungkus (nilai di .env sering berbentuk "nilai"). */
+    private String clean(String value) {
+        if (value == null) {
+            return null;
+        }
+        String result = value.trim();
+        if (result.length() >= 2 && (result.startsWith("\"") && result.endsWith("\"")
+                || result.startsWith("'") && result.endsWith("'"))) {
+            result = result.substring(1, result.length() - 1);
+        }
+        return result.isBlank() ? null : result;
     }
 
     @Override

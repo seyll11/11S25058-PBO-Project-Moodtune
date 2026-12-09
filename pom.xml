@@ -18,7 +18,10 @@
   <description>Seirama: teman musik yang menyusun nada sesuai rasa hatimu (Spring Boot)</description>
 
   <properties>
-    <java.version>21</java.version>
+    <!-- 17 = kompatibel dengan JDK 17 maupun 21 (kode hanya memakai fitur sampai Java 17).
+         Server deploy yang hanya punya JDK 17 tidak akan gagal compile. -->
+    <java.version>17</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
   <dependencies>
@@ -102,4 +105,15 @@
       </plugin>
     </plugins>
   </build>
+
+  <!-- Profil yang dipanggil deployer Delcom: mvn clean package -DskipTests -Pproduction.
+       Tanpa profil ini Maven hanya memberi warning, tapi dibuat eksplisit supaya aman. -->
+  <profiles>
+    <profile>
+      <id>production</id>
+      <properties>
+        <skipTests>true</skipTests>
+      </properties>
+    </profile>
+  </profiles>
 </project>
