@@ -97,6 +97,11 @@ pipeline {
 
                     mkdir -p .trivy-cache || true
 
+                    # Pakai cache Maven dari stage Build & Test supaya Trivy
+                    # tidak download POM dari Maven Central (penyebab 429).
+                    mkdir -p /tmp/.m2
+                    ln -sfn /var/jenkins_home/.m2/repository /tmp/.m2/repository
+
                     echo "======================================"
                     echo "        TRIVY SECURITY SCAN"
                     echo "======================================"
@@ -107,6 +112,7 @@ pipeline {
                         --cache-dir .trivy-cache \
                         --scanners vuln \
                         --severity HIGH,CRITICAL \
+                        --skip-version-check \
                         --skip-dirs target \
                         --skip-dirs node_modules \
                         --skip-dirs .trivy-cache \
