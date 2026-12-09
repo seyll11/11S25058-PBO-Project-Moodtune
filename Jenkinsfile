@@ -37,7 +37,8 @@ pipeline {
         stage('Build & Test') {
             agent {
                 docker {
-                    image 'eclipse-temurin:21-jdk'
+                    // Image Maven resmi: sudah ada JDK 21 + Maven, jadi `mvn` tersedia.
+                    image 'maven:3.9-eclipse-temurin-21'
                     reuseNode true
                     args '-u root -v /var/jenkins_home/.m2:/var/jenkins_home/.m2'
                 }
