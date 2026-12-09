@@ -126,11 +126,14 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
             return null;
         }
         String result = value.trim();
-        if (result.length() >= 2 && (result.startsWith("\"") && result.endsWith("\"")
-                || result.startsWith("'") && result.endsWith("'"))) {
+        if (isQuoted(result, '"') || isQuoted(result, '\'')) {
             result = result.substring(1, result.length() - 1);
         }
         return result.isBlank() ? null : result;
+    }
+
+    private boolean isQuoted(String value, char quote) {
+        return value.length() >= 2 && value.charAt(0) == quote && value.charAt(value.length() - 1) == quote;
     }
 
     @Override
