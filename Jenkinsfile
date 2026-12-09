@@ -87,6 +87,7 @@ pipeline {
                         --entrypoint=""
                         -e HOME=/tmp
                         -e XDG_CACHE_HOME=/tmp/.cache
+                        -v /var/jenkins_home/.m2:/tmp/.m2
                     '''
                 }
             }
@@ -97,21 +98,24 @@ pipeline {
 
                     mkdir -p .trivy-cache || true
 
-                    # Pakai cache Maven dari stage Build & Test supaya Trivy
-                    # tidak download POM dari Maven Central (penyebab 429).
-                    mkdir -p /tmp/.m2
-                    ln -sfn /var/jenkins_home/.m2/repository /tmp/.m2/repository
-
                     echo "======================================"
                     echo "        TRIVY SECURITY SCAN"
                     echo "======================================"
 
+                    # Bukti cache Maven benar-benar terbaca (mount -v di atas,
+                    # HOME=/tmp jadi Trivy membaca /tmp/.m2/repository).
+                    echo "=== Local Maven cache yang dipakai Trivy ==="
+                    ls /tmp/.m2/repository/org/springframework/boot/spring-boot-starter-parent/3.5.7/ || true
+
                     trivy --version
 
+                    # --offline-scan: Trivy tidak boleh menghubungi Maven Central
+                    # sama sekali, jadi error 429 tidak mungkin terjadi lagi.
                     trivy fs \
                         --cache-dir .trivy-cache \
                         --scanners vuln \
                         --severity HIGH,CRITICAL \
+                        --offline-scan \
                         --skip-version-check \
                         --skip-dirs target \
                         --skip-dirs node_modules \
