@@ -20,12 +20,16 @@ Seirama **bukan** aplikasi pelacak suasana hati. Pengguna tidak diminta menilai 
 
 Login hanya memakai **username** dan **password**. Akun yang bisa masuk adalah akun yang tersimpan di database:
 
-- **Admin bawaan:** `admin` / `admin123`
-- Pengguna lain harus mendaftar melalui halaman **Daftar** terlebih dahulu.
+- **Admin bawaan (default, selalu diusahakan tersedia):** username **`admin`**, password **`admin123`**.
+- Pengguna biasa **harus daftar** lewat halaman **Daftar** terlebih dahulu.
 
-Nilai admin bawaan dapat diganti lewat environment variable `SEIRAMA_ADMIN_USERNAME` dan `SEIRAMA_ADMIN_PASSWORD`. Password selalu di-hash dengan BCrypt; tidak ada password plaintext di source code.
+Nilai admin bisa diubah lewat environment variable `SEIRAMA_ADMIN_USERNAME` dan `SEIRAMA_ADMIN_PASSWORD`, tapi untuk kebutuhan praktis/penilaian biarkan default: **admin / admin123**. Password disimpan dalam bentuk hash (BCrypt), tidak plaintext.
 
-Dengan `SEIRAMA_ADMIN_SYNC_PASSWORD=true` (default), password admin yang sudah ada di database akan diselaraskan dengan nilai konfigurasi setiap aplikasi mulai. Ini memastikan akun `admin/admin123` selalu bisa dipakai untuk penilaian, meskipun database sudah berisi admin dari versi sebelumnya. Set nilainya ke `false` jika kamu ingin mengganti password admin lewat UI dan tidak ingin di-reset saat restart.
+Dengan `SEIRAMA_ADMIN_SYNC_PASSWORD=true` (default di `application.properties`), setiap aplikasi **start/restart**, password akun admin akan **disamakan** dengan nilai konfigurasi (`SEIRAMA_ADMIN_PASSWORD`, default `admin123`). Artinya: meski password admin pernah berubah di database, selama setting ini `true` dan kamu tidak mengubah env, login admin akan kembali **`admin` / `admin123`**. Jangan set `false` kalau ingin password admin selalu kembali ke default saat restart.
+
+**Penting (sering jadi masalah):** setelah kamu **daftar akun user baru**, lalu **restart aplikasi** dan tidak bisa login lagi, penyebab paling umum:
+- Aplikasi memakai **H2 file** default (`./data/seirama`). Jika kamu menjalankan app dari **folder yang berbeda**, file database bisa tidak ketemu sehingga seolah data hilang. **Selalu jalankan `mvn spring-boot:run` dari folder root project yang sama** (folder yang berisi `pom.xml`).
+- Di hosting gratis (mis. Render free tier) storage bisa **ephemeral**; tanpa PostgreSQL, data bisa hilang saat redeploy/restart. Solusi: pakai **PostgreSQL** dan set `DATABASE_URL` (lihat bagian Database di bawah).
 
 ## Menjalankan secara lokal
 

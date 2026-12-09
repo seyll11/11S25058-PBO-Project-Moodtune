@@ -42,10 +42,10 @@ Proyek ini mendemonstrasikan penerapan konsep **Pemrograman Berorientasi Objek**
 
 ---
 
-## Akun & Keamanan (catatan penting untuk penilaian)
+## Akun & Keamanan (catatan penting)
 - Password disimpan sebagai **hash BCrypt** (tidak plaintext).
-- Admin bawaan (default): **username** `admin`, **password** `admin123` (dapat diubah via environment variable `SEIRAMA_ADMIN_USERNAME` / `SEIRAMA_ADMIN_PASSWORD`).
-- Variabel `SEIRAMA_ADMIN_SYNC_PASSWORD=true` (default) menyelaraskan password admin saat aplikasi start agar akun demo tetap bisa dipakai untuk penilaian; set `false` jika ingin password diubah lewat UI tanpa di-reset.
+- Admin bawaan (default): **username** `admin`, **password** `admin123`. Dengan `SEIRAMA_ADMIN_SYNC_PASSWORD=true` (default), setiap restart password admin dikembalikan ke konfigurasi → praktis selalu **admin / admin123** untuk demo/penilaian (jangan set ke `false` kalau ingin tetap default).
+- Jika **setelah daftar akun user lalu restart aplikasi akun/user hilang dan tidak bisa login**, itu biasanya karena **H2 file** (`./data/seirama`) tidak ditemukan (jalan dari folder berbeda) atau di hosting storage non-persisten. Jalankan `mvn spring-boot:run` dari folder project yang sama, atau gunakan **PostgreSQL** untuk data permanen.
 
 ---
 
