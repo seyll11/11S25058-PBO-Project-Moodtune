@@ -1,84 +1,75 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Masuk')}"></head>
-<body class="auth-body">
-<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
-  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></symbol>
-  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="7" rx="2"/><rect x="17.5" y="14" width="4" height="7" rx="2"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
-</svg>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        main {
+            width: 100%;
+            max-width: 380px;
+            padding: 32px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        h1 { margin: 0 0 24px; font-size: 1.5rem; text-align: center; }
+        label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: bold; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .alert { padding: 10px 12px; margin-bottom: 16px; border-radius: 8px; font-size: 0.9rem; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .alert-info { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Login</h1>
 
-<main class="auth-shell">
-  <section class="auth-visual">
-    <a class="sidebar-brand" th:href="@{/}" aria-label="Seirama Musik seirama dengan aktivitasmu — beranda">
-      <span class="brand-mark" aria-hidden="true"><span class="brand-wave"></span></span>
-      <span class="brand-copy">Seirama<small>Musik seirama dengan aktivitasmu</small></span>
-    </a>
-
-    <div>
-      <p class="eyebrow">Selamat datang kembali</p>
-      <h1>Musik yang selalu seirama dengan harimu.</h1>
-      <p>Masuk untuk melanjutkan playlist, jejak aktivitas, dan rekomendasi yang sudah menunggumu.</p>
-      <div class="auth-badges" style="margin-top: 22px;">
-        <span class="auth-badge"><svg class="icon"><use href="#i-headphones"/></svg>Pengalaman mendengarkan</span>
-        <span class="auth-badge"><svg class="icon"><use href="#i-sparkles"/></svg>Kurasi AI</span>
-        <span class="auth-badge"><svg class="icon"><use href="#i-shield"/></svg>Akun aman</span>
-      </div>
+    <div class="alert alert-error" th:if="${param.error}">
+        Username atau password salah.
+    </div>
+    <div class="alert alert-info" th:if="${param.logout}">
+        Kamu berhasil logout.
     </div>
 
-    <p class="eyebrow" style="position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.55);">Seirama · Musik seirama dengan aktivitasmu</p>
-    <span class="auth-art" aria-hidden="true"></span>
-  </section>
+    <form id="login-form" th:action="@{/login}" method="post">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" name="username" autocomplete="username" required autofocus>
 
-  <section class="auth-panel">
-    <a class="auth-back" th:href="@{/}">
-      <svg class="icon" style="width: 14px; height: 14px;"><use href="#i-arrow-right" transform="rotate(180 12 12)"/></svg>
-      Kembali ke beranda
-    </a>
-    <p class="eyebrow">Akun Seirama</p>
-    <h2>Masuk ke Seirama</h2>
-    <p class="subheading">Lanjutkan perjalanan musikmu dari tempat terakhir.</p>
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" autocomplete="current-password" required>
 
-    <div class="answer-card error-card auth-alert" role="alert" th:if="${param.error}">
-      <strong>Login belum berhasil</strong>
-      <p>Username atau password salah. Periksa kembali lalu coba lagi.</p>
-    </div>
-    <div class="answer-card auth-alert" role="status" th:if="${param.registered}">
-      <strong>Akun berhasil dibuat</strong>
-      <p>Silakan masuk dengan akun yang baru kamu daftarkan.</p>
-    </div>
-    <div class="answer-card auth-alert" role="status" th:if="${param.logout}">
-      <strong>Sampai jumpa</strong>
-      <p>Kamu sudah keluar dari Seirama. Sesi berikutnya siap saat kamu kembali.</p>
-    </div>
-
-    <form method="post" th:action="@{/login}">
-      <label for="username">Username
-        <span class="auth-input-icon">
-          <svg class="icon"><use href="#i-user"/></svg>
-          <input id="username" name="username" type="text" autocomplete="username" placeholder="username kamu" required autofocus>
-        </span>
-      </label>
-      <label for="password">Password
-        <span class="auth-input-icon">
-          <svg class="icon"><use href="#i-lock"/></svg>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-        </span>
-      </label>
-      <button class="button primary auth-submit" type="submit">Masuk</button>
+        <button type="submit" id="login-submit">Login</button>
     </form>
-
-    <div class="auth-divider">atau</div>
-    <p class="auth-footnote">Belum punya akun? <a class="auth-link" th:href="@{/register}">Daftar gratis</a></p>
-    <p class="auth-footnote">Akses pribadi · Seirama</p>
-  </section>
 </main>
-
-<script th:src="@{/js/app.js}" defer></script>
 </body>
 </html>
