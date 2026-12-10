@@ -33,7 +33,10 @@ class SecurityConfigTest {
 
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Masuk ke Seirama")));
+                .andExpect(content().string(containsString("Masuk ke Seirama")))
+                .andExpect(content().string(containsString("id=\"login-username\"")))
+                .andExpect(content().string(containsString("id=\"login-password\"")))
+                .andExpect(content().string(containsString("id=\"login-submit\"")));
 
         mvc.perform(post("/login").with(csrf())
                         .param("username", "admin")
