@@ -217,7 +217,7 @@ class AccountSecurityIntegrationTest {
 
         mvc.perform(get("/admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("http://localhost/login"));
+                .andExpect(redirectedUrl("/login"));
 
         mvc.perform(get("/register"))
                 .andExpect(status().isOk())

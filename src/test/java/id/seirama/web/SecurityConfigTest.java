@@ -29,7 +29,7 @@ class SecurityConfigTest {
     void requiresLoginProtectsPagesAndSupportsLogout() throws Exception {
         mvc.perform(get("/songs"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("http://localhost/login"));
+                .andExpect(redirectedUrl("/login"));
 
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
@@ -60,6 +60,6 @@ class SecurityConfigTest {
 
         mvc.perform(get("/songs").session(session))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("http://localhost/login"));
+                .andExpect(redirectedUrl("/login"));
     }
 }
