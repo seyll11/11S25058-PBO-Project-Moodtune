@@ -162,7 +162,7 @@
     <span class="topbar-kicker">Seirama</span>
     <strong th:text="${title}">Halaman</strong>
   </div>
-  <form class="global-search" method="get" th:action="@{/songs}" role="search">
+  <form class="global-search" method="get" th:action="@{/songs}" role="search" aria-label="Pencarian global">
     <svg class="icon"><use href="#i-search"/></svg>
     <input type="search" name="q" placeholder="Cari lagu, artis, atau genre..." aria-label="Cari di koleksi" autocomplete="off">
     <kbd>⌘K</kbd>

@@ -30,7 +30,7 @@
 
       <section class="panel reveal" style="margin-bottom: 16px;">
         <div class="admin-toolbar">
-          <form class="search-bar" method="get" th:action="@{/admin/music}" role="search">
+          <form class="search-bar" method="get" th:action="@{/admin/music}" role="search" aria-label="Cari musik">
             <svg class="icon"><use href="#i-search"/></svg>
             <input type="search" name="q" th:value="${q}" placeholder="Cari judul, artis, atau genre..." aria-label="Cari lagu">
             <button class="button small secondary" type="submit">Cari</button>

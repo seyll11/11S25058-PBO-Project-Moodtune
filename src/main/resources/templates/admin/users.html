@@ -43,7 +43,7 @@
 
       <section class="panel">
         <div class="admin-toolbar">
-          <form class="search-bar" method="get" th:action="@{/admin/users}" role="search">
+          <form class="search-bar" method="get" th:action="@{/admin/users}" role="search" aria-label="Cari pengguna">
             <svg class="icon"><use href="#i-search"/></svg>
             <input type="search" name="q" th:value="${q}" placeholder="Cari username, nama, atau email..." aria-label="Cari pengguna">
             <button class="button small secondary" type="submit">Cari</button>

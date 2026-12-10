@@ -15,8 +15,8 @@
 
   --text: #14262b;
   --text-soft: #34494e;
-  --muted: #7a8c8f;
-  --muted-strong: #5c6f72;
+  --muted: #566a6d;
+  --muted-strong: #465a5e;
 
   --line: rgba(20, 38, 43, .08);
   --line-strong: rgba(20, 38, 43, .14);
@@ -2249,7 +2249,7 @@ table {
 th {
   padding: 12px 18px;
   background: var(--surface-soft);
-  color: #9a9489;
+  color: #566a6d;
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -3291,7 +3291,7 @@ code {
 
 .badge--success {
   background: #e7f6ef;
-  color: #2c8a65;
+  color: #1f6b4c;
 }
 
 .badge--danger {
@@ -3839,7 +3839,7 @@ body.auth-body {
   max-width: 440px;
 }
 
-.auth-visual h1 {
+.auth-visual h2 {
   margin-bottom: 12px;
   color: #fff8f1;
   font-size: clamp(2rem, 3vw, 2.8rem);
@@ -3902,7 +3902,7 @@ body.auth-body {
   background: var(--surface);
 }
 
-.auth-panel h2 {
+.auth-panel h1 {
   margin-bottom: 4px;
   font-size: clamp(1.5rem, 2.3vw, 2rem);
 }
